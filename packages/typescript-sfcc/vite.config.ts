@@ -12,7 +12,9 @@ export default defineConfig({
       "src/tsserver-plugin.cts",
     ],
     format: ["esm", "cjs"],
-    dts: true,
+    dts: {
+      entry: ["src/**/*.ts", "!src/tsserver-plugin.cts"],
+    },
   },
   lint: {
     options: {

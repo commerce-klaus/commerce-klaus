@@ -77,7 +77,7 @@
     "registry": "https://registry.npmjs.org"
   },
   "scripts": {
-    "build": "vp pack",
+    "build": "vp pack && vp exec tsc -p tsconfig.tsserver-plugin.json",
     "test": "vp test",
     "check": "vp check",
     "prepublishOnly": "pnpm run build"
@@ -98,5 +98,5 @@
     "@salesforce/b2c-cli": ">=1.18.0",
     "typescript": ">=5.5.0 <7 || >=7.1.0-beta <8"
   },
-  "packageManager": "pnpm@12.25.1"
+  "packageManager": "pnpm@12.26.0"
 }
