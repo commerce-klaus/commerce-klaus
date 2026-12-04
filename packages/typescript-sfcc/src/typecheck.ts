@@ -157,12 +157,7 @@ export function runProjectTypecheck(
     containingFile,
     redirectedReference,
     options,
-    _containingSourceFile,
-    _reusedNames,
   ) => {
-    void _containingSourceFile
-    void _reusedNames
-
     return moduleLiterals.map((literal) => {
       const moduleName = typeof literal === "string" ? literal : literal.text
       const sfccResolved = resolveSfccModule(moduleName, containingFile)

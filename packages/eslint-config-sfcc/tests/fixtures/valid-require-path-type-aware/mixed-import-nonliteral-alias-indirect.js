@@ -1,4 +1,4 @@
-export {}
+export { load }
 
 /** @typedef {"server" | `dw/${string}`} MixedDep */
 
@@ -8,5 +8,3 @@ const dep = Math.random() > 0.5 ? "server" : `dw/${process.env.SFCC_MODULE ?? "u
 function load() {
   return import(dep)
 }
-
-void load

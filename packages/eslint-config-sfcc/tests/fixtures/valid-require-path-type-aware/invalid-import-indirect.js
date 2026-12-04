@@ -1,4 +1,4 @@
-export {}
+export { load }
 
 /** @type {"lodash"} */
 const dep = "lodash"
@@ -6,5 +6,3 @@ const dep = "lodash"
 function load() {
   return import(dep)
 }
-
-void load
