@@ -185,7 +185,7 @@ catalogs:
   default:
     '@es-joy/jsdoccomment':
       specifier: ^1.0.0
-      version: 1.2.4
+      version: 1.2.5
     '@eslint/js':
       specifier: ^10.0.1
       version: 10.0.1
@@ -455,7 +455,7 @@ importers:
         version: link:../sfcc-module-resolver
       '@es-joy/jsdoccomment':
         specifier: 'catalog:'
-        version: 1.2.4
+        version: 1.2.5
       eslint:
         specifier: '>=9.0.0'
         version: 10.15.0(jiti@2.7.0)(supports-color@8.1.1)
@@ -880,8 +880,8 @@ packages:
     resolution: {integrity: sha512-HoZQ40a9RgdZ1VgmrX6x8887cNXedaRJT1l+Ie5YRIMK4gY7v0EpsiNqf6dmixrKylZlTgUSyR+vE8xhjfkr+w==}
     engines: {node: '>=22.19.0'}
 
-  '@es-joy/jsdoccomment@1.2.4':
-    resolution: {integrity: sha512-aCFLuIdLW25lsNz1XGxc3NdT0HNJLH67iSkTyBwR5sZv/4mHWKjIhsc2lzA4OrQHDMvAHqKWCdVXcb9HVnEpOQ==}
+  '@es-joy/jsdoccomment@1.2.5':
+    resolution: {integrity: sha512-95LF+2nV3bYtU5uoltiG7ASiV3t8ncPVuvOk6Yo+tAu9zDs4hNajGP3c6w5rxMGC/cS8v4+V0mqLUCaOe/vpEg==}
     engines: {node: ^22.22.2 || >=24.15.0}
 
   '@eslint-community/eslint-utils@4.10.1':
@@ -5235,7 +5235,7 @@ snapshots:
     dependencies:
       quickjs-wasi: 3.6.2
 
-  '@es-joy/jsdoccomment@1.2.4':
+  '@es-joy/jsdoccomment@1.2.5':
     dependencies:
       '@types/estree': 1.0.11
       '@typescript-eslint/types': 8.74.0
