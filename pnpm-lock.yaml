@@ -185,13 +185,13 @@ catalogs:
   default:
     '@es-joy/jsdoccomment':
       specifier: ^1.0.0
-      version: 1.2.6
+      version: 1.2.7
     '@eslint/js':
       specifier: ^10.0.1
       version: 10.0.1
     '@oclif/core':
       specifier: ^5.0.0
-      version: 5.1.15
+      version: 5.1.16
     '@salesforce/b2c-cli':
       specifier: ^2.0.0
       version: 2.16.2
@@ -387,7 +387,7 @@ importers:
     devDependencies:
       '@oclif/core':
         specifier: 'catalog:'
-        version: 5.1.15
+        version: 5.1.16
       '@salesforce/b2c-cli':
         specifier: 'catalog:'
         version: 2.16.2(@types/node@26.6.11)(@typescript/typescript6@6.0.2)(supports-color@8.1.1)
@@ -455,7 +455,7 @@ importers:
         version: link:../sfcc-module-resolver
       '@es-joy/jsdoccomment':
         specifier: 'catalog:'
-        version: 1.2.6
+        version: 1.2.7
       eslint:
         specifier: '>=9.0.0'
         version: 10.15.0(jiti@2.7.0)(supports-color@8.1.1)
@@ -585,7 +585,7 @@ importers:
         version: link:../sfcc-module-resolver
       '@oclif/core':
         specifier: 'catalog:'
-        version: 5.1.15
+        version: 5.1.16
       '@salesforce/b2c-cli':
         specifier: '>=1.18.0'
         version: 2.16.2(@types/node@26.6.11)(@typescript/typescript6@6.0.2)(supports-color@8.1.1)
@@ -880,8 +880,8 @@ packages:
     resolution: {integrity: sha512-HoZQ40a9RgdZ1VgmrX6x8887cNXedaRJT1l+Ie5YRIMK4gY7v0EpsiNqf6dmixrKylZlTgUSyR+vE8xhjfkr+w==}
     engines: {node: '>=22.19.0'}
 
-  '@es-joy/jsdoccomment@1.2.6':
-    resolution: {integrity: sha512-lvIJ6m9GS0xxLBtCBuVkzrktAbgCEqTupSPkomOaSeRG2zbqFkOV5ABO9QJGmwXlzeKf/Qk6nqJ09AKxbeSiJQ==}
+  '@es-joy/jsdoccomment@1.2.7':
+    resolution: {integrity: sha512-qiAtIC2V/yLKBM/2Ws8dT8g6GE2nngFbzkc2VKz3cc5e4p0OVbEgmCUjNG7wAPb+cCnmgVtlH+cjz/tTUwGvmQ==}
     engines: {node: ^22.22.2 || >=24.15.0}
 
   '@eslint-community/eslint-utils@4.10.1':
@@ -1287,8 +1287,8 @@ packages:
     resolution: {integrity: sha512-jteNUQKgJHLHFbbz806aGZqf+RJJ7t4gwF4MYa8fCwCxQ8/klJNWc0MvaJiBebk7Mc+J39mdlsB4XraaCKznFw==}
     engines: {node: '>=18.0.0'}
 
-  '@oclif/core@5.1.15':
-    resolution: {integrity: sha512-Zf0yyME+Nsw32WAIBqkUz26dmLKRnE0yfDpvZnAH2XBdw+tONV1k7ZtHTWDhFTRZ2ZqpbPkxSmnE4zCaDrx79w==}
+  '@oclif/core@5.1.16':
+    resolution: {integrity: sha512-BS5mPgnWXppehzrioQosGfO/HqQzRg8022O4kwlNioWP+cENkWWae/gL9HP4B4bclCpJ/YpfT+1QimDVSkqXbQ==}
     engines: {node: '>=22.0.0'}
 
   '@oclif/plugin-autocomplete@3.2.39':
@@ -3895,6 +3895,10 @@ packages:
     resolution: {integrity: sha512-vpLQEs+VLCr1nU0BXS07maYoFwlDAH0gngQuuttxIwutDFEMHq2blX+8vpgxDdK3J1PwjCJiep77OitTZ4Ll1A==}
     engines: {node: 18 || 20 || >=22}
 
+  minimatch@11.0.10:
+    resolution: {integrity: sha512-L3/cjhQ5E6lft0VCp/2mO3Ic74RnutKy3rz7iGwp/6w1hKcO262g2rbfacFyw6eBig5OdI0nu5PpuA0/WQs9Tw==}
+    engines: {node: 20 || >=22}
+
   minimatch@11.0.5:
     resolution: {integrity: sha512-snPlVppFcYWfLLFQGhDxUyBcHNtMlWmn3jtj7pEaO+DP8pqL0IvAzXhMYmn1z9ASNtgmwLBdFxSf4tMUB0OTKA==}
     engines: {node: 20 || >=22}
@@ -5235,7 +5239,7 @@ snapshots:
     dependencies:
       quickjs-wasi: 3.6.2
 
-  '@es-joy/jsdoccomment@1.2.6':
+  '@es-joy/jsdoccomment@1.2.7':
     dependencies:
       '@types/estree': 1.0.11
       '@typescript-eslint/types': 8.74.0
@@ -5648,7 +5652,7 @@ snapshots:
       wordwrap: 1.0.0
       wrap-ansi: 7.0.0
 
-  '@oclif/core@5.1.15':
+  '@oclif/core@5.1.16':
     dependencies:
       ansi-escapes: 4.3.2
       ansis: 3.17.0
@@ -5659,7 +5663,7 @@ snapshots:
       get-package-type: 0.1.0
       indent-string: 4.0.0
       lilconfig: 3.1.3
-      minimatch: 11.0.9
+      minimatch: 11.0.10
       semver: 7.8.6
       string-width: 4.2.3
       supports-color: 8.1.1
@@ -8502,6 +8506,11 @@ snapshots:
 
   minimatch@10.2.6:
     dependencies:
+      brace-expansion: 5.0.12
+
+  minimatch@11.0.10:
+    dependencies:
+      '@isaacs/nonrecursive-glob-match': 1.1.0
       brace-expansion: 5.0.12
 
   minimatch@11.0.5:
