@@ -367,8 +367,17 @@ describe("vitest-sfcc", () => {
       cartridgePath: ["app_custom", "app_base"],
     })
     const applicationPath = path.resolve(import.meta.dirname, "application-module.js")
+    const importer = path.resolve(import.meta.dirname, "integration.test.ts")
 
     expect(plugin.resolveId(applicationPath)).toBeUndefined()
+    expect(plugin.resolveId("./application-module.js", importer)).toBeUndefined()
+    expect(plugin.resolveId("./application-module", importer)).toBeUndefined()
+  })
+
+  it("loads ordinary application modules through Vite", async () => {
+    const application = await import("./application-module.js")
+
+    expect(application.value).toBe("application")
   })
 
   it("can disable automatic hook discovery", () => {

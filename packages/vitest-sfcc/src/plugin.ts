@@ -158,7 +158,7 @@ export default function sfccVitest(options: SfccVitestOptions = {}): SfccVitestP
       }
 
       const resolvedSfccModule = resolveSfccModule(source, importer ?? process.cwd())
-      if (resolvedSfccModule) {
+      if (resolvedSfccModule && isCartridgeModule(resolvedSfccModule, cartridgeRoots)) {
         return encodeVirtualModule({ moduleId: source, resolvedPath: resolvedSfccModule })
       }
 
