@@ -1,7 +1,4 @@
-import {
-  createModuleResolver,
-  resolveCandidateFile,
-} from "@commerce-klaus/sfcc-module-resolver/resolution"
+import { explainModuleResolution } from "@commerce-klaus/sfcc-module-resolver/resolution"
 import { Args, Command, Flags, ux } from "@oclif/core"
 import path from "node:path"
 
@@ -28,20 +25,18 @@ export function resolveProjectModule(options: {
     options.cwd,
     options.containingFile ?? path.join(project.cartridgesDirectory, ".klaus-entry.js"),
   )
-  const resolved = createModuleResolver(cartridgeRoots)(options.moduleName, containingFile)
-  const candidates = options.moduleName.startsWith("*/")
-    ? cartridgeRoots
-        .map((root) =>
-          resolveCandidateFile(path.join(root, options.moduleName.slice(2)), options.moduleName),
-        )
-        .filter((candidate): candidate is string => candidate !== undefined)
-    : resolved
-      ? [resolved]
-      : []
+  const trace = explainModuleResolution(options.moduleName, containingFile, cartridgeRoots)
+  const candidates = [
+    ...new Set(
+      trace.attempts
+        .map((attempt) => attempt.resolved)
+        .filter((candidate): candidate is string => candidate !== undefined),
+    ),
+  ]
 
   return {
     module: options.moduleName,
-    resolved: resolved ?? null,
+    resolved: trace.resolved ?? null,
     cartridgeOrder: cartridgeRoots,
     candidates,
   }

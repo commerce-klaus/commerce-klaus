@@ -84,6 +84,7 @@
   },
   "dependencies": {
     "@commerce-klaus/config": "workspace:^",
+    "@salesforce/b2c-tooling-sdk": "catalog:",
     "acorn": "catalog:",
     "acorn-walk": "catalog:",
     "fast-xml-parser": "catalog:",

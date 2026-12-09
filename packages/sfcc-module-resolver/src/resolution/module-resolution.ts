@@ -1,3 +1,8 @@
+import {
+  CartridgeResolver,
+  createNodeFileSystemHost,
+  type CartridgeLocation,
+} from "@salesforce/b2c-tooling-sdk/cartridges"
 import fs from "node:fs"
 import path from "node:path"
 
@@ -57,6 +62,8 @@ export function resolveCandidateFile(basePath: string, moduleName: string): stri
 export type ModuleResolutionKind =
   | "cartridge-alias"
   | "cartridge-relative"
+  | "modules"
+  | "relative"
   | "server"
   | "super-module"
   | "unsupported"
@@ -76,6 +83,71 @@ export interface ModuleResolutionTrace {
   attempts: ModuleResolutionAttempt[]
 }
 
+function createSalesforceResolver(cartridgeRoots: string[]): CartridgeResolver {
+  const cartridges: CartridgeLocation[] = cartridgeRoots.map((rootPath) => ({
+    name: path.basename(rootPath),
+    src: rootPath,
+  }))
+  return new CartridgeResolver(cartridges, createNodeFileSystemHost())
+}
+
+function normalizeResolvedPath(filePath: string): string {
+  return path.normalize(filePath)
+}
+
+function mapUpstreamKind(
+  kind:
+    | "cartridge-path"
+    | "current-cartridge"
+    | "modules"
+    | "named-cartridge"
+    | "relative"
+    | "super-module"
+    | undefined,
+): ModuleResolutionKind {
+  switch (kind) {
+    case "cartridge-path":
+      return "wildcard"
+    case "current-cartridge":
+      return "cartridge-relative"
+    case "named-cartridge":
+      return "cartridge-alias"
+    case "modules":
+      return "modules"
+    case "relative":
+      return "relative"
+    case "super-module":
+      return "super-module"
+    default:
+      return "unsupported"
+  }
+}
+
+function inferTraceKind(moduleName: string, cartridgeRoots: string[]): ModuleResolutionKind {
+  if (moduleName === "module.superModule") {
+    return "super-module"
+  }
+  if (moduleName.startsWith("./") || moduleName.startsWith("../")) {
+    return "relative"
+  }
+  if (moduleName === "server" || moduleName.startsWith("server/")) {
+    return "server"
+  }
+  if (moduleName.startsWith("~/")) {
+    return "cartridge-relative"
+  }
+  if (moduleName.startsWith("*/") && moduleName.length > 2) {
+    return "wildcard"
+  }
+  if (/^[A-Za-z0-9_-]+\/cartridge\//u.test(moduleName)) {
+    return "cartridge-alias"
+  }
+  if (cartridgeRoots.some((rootPath) => path.basename(rootPath) === "modules")) {
+    return "modules"
+  }
+  return "unsupported"
+}
+
 export function explainModuleResolution(
   moduleName: string,
   containingFile: string,
@@ -84,11 +156,16 @@ export function explainModuleResolution(
   const byAlias = new Map(cartridgeRoots.map((rootPath) => [path.basename(rootPath), rootPath]))
   const modulesRoot = byAlias.get("modules")
   const containingCartridgeRoot = findContainingCartridgeRoot(containingFile, cartridgeRoots)
-  let kind: ModuleResolutionKind = "unsupported"
+  const salesforceResolver = createSalesforceResolver(cartridgeRoots)
+  const upstreamResult =
+    moduleName === "module.superModule"
+      ? salesforceResolver.resolveSuperModule(containingFile)
+      : salesforceResolver.resolveRequire(moduleName, containingFile)
+  const kind = upstreamResult
+    ? mapUpstreamKind(upstreamResult.kind)
+    : inferTraceKind(moduleName, cartridgeRoots)
   const targets: Array<{ basePath: string; cartridge?: string }> = []
-
   if (moduleName === "module.superModule") {
-    kind = "super-module"
     if (containingCartridgeRoot) {
       const ownIndex = cartridgeRoots.indexOf(containingCartridgeRoot)
       const relativeModulePath = stripExtension(
@@ -101,14 +178,19 @@ export function explainModuleResolution(
         })
       }
     }
-  } else if (moduleName === "server" && modulesRoot) {
-    kind = "server"
-    targets.push({ basePath: path.join(modulesRoot, "server"), cartridge: modulesRoot })
-  } else if (moduleName.startsWith("server/") && modulesRoot) {
-    kind = "server"
-    targets.push({ basePath: path.join(modulesRoot, moduleName), cartridge: modulesRoot })
+  } else if (moduleName.startsWith("./") || moduleName.startsWith("../")) {
+    targets.push({
+      basePath: path.resolve(path.dirname(containingFile), moduleName),
+      ...(containingCartridgeRoot ? { cartridge: containingCartridgeRoot } : {}),
+    })
+  } else if (moduleName === "server" || moduleName.startsWith("server/")) {
+    if (modulesRoot) {
+      targets.push({
+        basePath: path.join(modulesRoot, moduleName === "server" ? "server" : moduleName),
+        cartridge: modulesRoot,
+      })
+    }
   } else if (moduleName.startsWith("~/")) {
-    kind = "cartridge-relative"
     if (containingCartridgeRoot) {
       targets.push({
         basePath: path.join(containingCartridgeRoot, moduleName.slice(2)),
@@ -116,7 +198,6 @@ export function explainModuleResolution(
       })
     }
   } else if (moduleName.startsWith("*/") && moduleName.length > 2) {
-    kind = "wildcard"
     for (const cartridgeRoot of cartridgeRoots) {
       targets.push({
         basePath: path.join(cartridgeRoot, moduleName.slice(2)),
@@ -126,7 +207,6 @@ export function explainModuleResolution(
   } else {
     const aliasMatch = /^([A-Za-z0-9_-]+)\/(cartridge\/.*)$/u.exec(moduleName)
     if (aliasMatch) {
-      kind = "cartridge-alias"
       const cartridgeRoot = byAlias.get(aliasMatch[1])
       if (cartridgeRoot) {
         targets.push({
@@ -134,25 +214,32 @@ export function explainModuleResolution(
           cartridge: cartridgeRoot,
         })
       }
+    } else if (modulesRoot) {
+      targets.push({
+        basePath: path.join(modulesRoot, moduleName),
+        cartridge: modulesRoot,
+      })
     }
   }
 
+  const upstreamResolved = upstreamResult?.path
+  const resolved = upstreamResolved ? normalizeResolvedPath(upstreamResolved) : undefined
+
   const attempts: ModuleResolutionAttempt[] = []
-  let resolved: string | undefined
   for (const target of targets) {
     const candidates = getCandidateFilePaths(target.basePath, moduleName)
-    const match = candidates.find(
+    let match = candidates.find(
       (candidate) => fs.existsSync(candidate) && fs.statSync(candidate).isFile(),
     )
+    if (!match && kind === "modules" && resolved && target.cartridge === modulesRoot) {
+      match = resolved
+      candidates.push(resolved)
+    }
     attempts.push({
       ...(target.cartridge ? { cartridge: target.cartridge } : {}),
       candidates,
       ...(match ? { resolved: match } : {}),
     })
-    if (match) {
-      resolved = match
-      break
-    }
   }
 
   return {
@@ -165,10 +252,15 @@ export function explainModuleResolution(
 }
 
 export function createModuleResolver(cartridgeRoots: string[]) {
+  const salesforceResolver = createSalesforceResolver(cartridgeRoots)
   return function resolveSfccModule(
     moduleName: string,
     containingFile: string,
   ): string | undefined {
-    return explainModuleResolution(moduleName, containingFile, cartridgeRoots).resolved
+    const result =
+      moduleName === "module.superModule"
+        ? salesforceResolver.resolveSuperModule(containingFile)
+        : salesforceResolver.resolveRequire(moduleName, containingFile)
+    return result ? normalizeResolvedPath(result.path) : undefined
   }
 }

@@ -282,6 +282,57 @@ test("createModuleResolver resolves ~/, */ and cartridge aliases", () => {
   })
 })
 
+test("createModuleResolver delegates relative and modules package resolution", () => {
+  withTempDir((tempDir) => {
+    const appCore = path.join(tempDir, "app_core")
+    const modules = path.join(tempDir, "modules")
+    const sourceFile = path.join(appCore, "cartridge", "scripts", "helper.js")
+    const relativeScript = path.join(appCore, "cartridge", "scripts", "format.js")
+    const packageDirectory = path.join(modules, "sample-package")
+    const packageMain = path.join(packageDirectory, "lib", "main.js")
+
+    fs.mkdirSync(path.dirname(sourceFile), { recursive: true })
+    fs.mkdirSync(path.dirname(relativeScript), { recursive: true })
+    fs.mkdirSync(path.dirname(packageMain), { recursive: true })
+    fs.writeFileSync(sourceFile, "module.exports = {}\n")
+    fs.writeFileSync(relativeScript, "module.exports = {}\n")
+    fs.writeFileSync(packageMain, "module.exports = {}\n")
+    fs.writeFileSync(
+      path.join(packageDirectory, "package.json"),
+      JSON.stringify({ main: "./lib/main.js" }),
+    )
+
+    const resolveSfccModule = createModuleResolver([appCore, modules])
+
+    expect(resolveSfccModule("./format", sourceFile)).toBe(relativeScript)
+    expect(resolveSfccModule("sample-package", sourceFile)).toBe(packageMain)
+  })
+})
+
+test("explainModuleResolution traces modules package resolution", () => {
+  withTempDir((tempDir) => {
+    const modules = path.join(tempDir, "modules")
+    const sourceFile = path.join(tempDir, "app_core", "cartridge", "scripts", "helper.js")
+    const packageDirectory = path.join(modules, "sample-package")
+    const packageMain = path.join(packageDirectory, "lib", "main.js")
+
+    fs.mkdirSync(path.dirname(sourceFile), { recursive: true })
+    fs.mkdirSync(path.dirname(packageMain), { recursive: true })
+    fs.writeFileSync(sourceFile, "module.exports = {}\n")
+    fs.writeFileSync(packageMain, "module.exports = {}\n")
+    fs.writeFileSync(
+      path.join(packageDirectory, "package.json"),
+      JSON.stringify({ main: "./lib/main.js" }),
+    )
+
+    expect(explainModuleResolution("sample-package", sourceFile, [modules])).toMatchObject({
+      kind: "modules",
+      resolved: packageMain,
+      attempts: [{ cartridge: modules, resolved: packageMain }],
+    })
+  })
+})
+
 test("explainModuleResolution traces wildcard candidates until the first match", () => {
   withTempDir((tempDir) => {
     const appCustom = path.join(tempDir, "app_custom")

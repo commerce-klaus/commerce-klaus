@@ -8,6 +8,7 @@ catalogMode: manual
 cleanupUnusedCatalogs: true
 
 catalog:
+  "@salesforce/b2c-tooling-sdk": ^2.18.0
   "@eslint/js": ^10.0.1
   "@es-joy/jsdoccomment": ^1.0.0
   "@oclif/core": ^5.0.0
