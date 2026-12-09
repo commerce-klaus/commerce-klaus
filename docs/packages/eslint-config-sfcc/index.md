@@ -907,7 +907,7 @@ The compatibility overrides cover:
 
 - **ESLint recommended and core rules:** disables rules such as `object-shorthand`, `prefer-object-spread`, `prefer-rest-params`, and `prefer-spread` that can suggest unsupported syntax or APIs. The core `prefer-const` rule is replaced by SFCC-aware rules that account for Rhino's scoping behavior.
 - **`eslint-plugin-unicorn`:** disables modern syntax and API preferences such as `prefer-at`, `prefer-module`, `prefer-spread`, and `prefer-string-replace-all`, as well as rules whose fixes or assumptions are unsafe for the SFCC script runtime.
-- **`typescript-eslint`:** disables `@typescript-eslint/no-require-imports` because SFCC server-side modules use CommonJS `require()`.
+- **`typescript-eslint`:** disables `@typescript-eslint/no-require-imports` and Oxlint's `typescript/no-require-imports` because SFCC server-side modules use CommonJS `require()`.
 - **`eslint-plugin-sonarjs`:** disables `sonarjs/no-implicit-global` because its assumptions conflict with SFCC's server-side module environment.
 
 These overrides only take effect for rules enabled by another config in your ESLint setup; this package does not otherwise enable the external presets.

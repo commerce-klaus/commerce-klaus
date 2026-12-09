@@ -116,6 +116,29 @@ describe("ESLint and Oxlint rule compatibility", () => {
     execFileSync(vitePlus, ["pack"], { cwd: packageRoot })
   }, INTEGRATION_TEST_TIMEOUT)
 
+  test("allows CommonJS require in cartridges when Oxlint enables its TypeScript rule", () => {
+    const output = lintWithOxlint(
+      'const Logger = require("dw/system/Logger")\nmodule.exports = Logger\n',
+      "cartridges/app_sfra/cartridge/scripts/sample.js",
+      (temporaryDir) => {
+        fs.writeFileSync(
+          path.join(temporaryDir, "oxlint.config.mjs"),
+          `import sfcc from "@commerce-klaus/eslint-config-sfcc/configs/oxlint"
+          export default {
+            ...sfcc,
+            lint: {
+              ...sfcc.lint,
+              rules: { ...sfcc.lint.rules, "typescript/no-require-imports": "error" },
+            },
+          }`,
+        )
+      },
+      0,
+    )
+
+    expect(output).not.toContain("typescript(no-require-imports)")
+  })
+
   test.each([
     `let source; source = loadValue(); return JSON.parse(source)`,
     `var source; source = loadValue(); return JSON.parse(source)`,

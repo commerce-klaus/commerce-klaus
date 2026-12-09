@@ -40,6 +40,7 @@ export const oxlintEsRules: NonNullable<Linter.Config["rules"]> = {
 export const oxlintRules: NonNullable<Linter.Config["rules"]> = {
   ...oxlintSfccRules,
   ...sitegenesisRules,
+  "typescript/no-require-imports": "off",
 }
 
 export interface OxlintRuleOverride {
