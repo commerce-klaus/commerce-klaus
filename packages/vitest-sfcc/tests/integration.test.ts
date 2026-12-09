@@ -307,9 +307,9 @@ describe("vitest-sfcc", () => {
       path.join(projectDirectory, "commerce-klaus.config.js"),
       `export default ${JSON.stringify({
         architectures: {
-          "storefront-next": ["app_custom"],
           sfra: ["app_base"],
         },
+        defaultArchitecture: "storefront-next",
         cartridgePath: ["app_custom", "app_base"],
         cartridgesDir,
       })}`,
@@ -332,6 +332,30 @@ describe("vitest-sfcc", () => {
       )
       expect(
         plugin.resolveId("app_custom/cartridge/scripts/direct-exports", importer),
+      ).toBeUndefined()
+
+      const defaultArchitecturePlugin = sfccVitest({
+        cartridgeSelection: {
+          architectures: ["storefront-next"],
+        },
+        cwd: projectDirectory,
+      })
+      const customImporter = path.join(
+        cartridgesDir,
+        "app_custom",
+        "cartridge",
+        "scripts",
+        "subject.js",
+      )
+
+      expect(
+        defaultArchitecturePlugin.resolveId("*/cartridge/scripts/direct-exports", customImporter),
+      ).toBeDefined()
+      expect(
+        defaultArchitecturePlugin.resolveId(
+          "app_base/cartridge/scripts/direct-exports",
+          customImporter,
+        ),
       ).toBeUndefined()
     } finally {
       fs.rmSync(projectDirectory, { force: true, recursive: true })

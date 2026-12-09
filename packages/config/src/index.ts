@@ -21,6 +21,15 @@ export type CartridgeArchitectureAssignments = Partial<
   Record<CartridgeArchitecture, readonly string[]>
 >
 
+export interface CartridgeArchitectureConfiguration {
+  /** Architecture assigned to effective-path cartridges without another assignment. */
+  defaultArchitecture?: CartridgeArchitecture
+  /** Explicit architecture policy assignments by cartridge name. */
+  architectures?: CartridgeArchitectureAssignments
+  /** Cartridges intentionally excluded from the default architecture. */
+  unassignedCartridges?: readonly string[]
+}
+
 export interface CartridgeArchitectureSelection {
   /** Architecture roles whose assigned cartridges should be included. */
   architectures?: readonly CartridgeArchitecture[]
@@ -30,13 +39,11 @@ export interface CartridgeArchitectureSelection {
   includeUnassigned?: boolean
 }
 
-export interface CommerceKlausConfig {
+export interface CommerceKlausConfig extends CartridgeArchitectureConfiguration {
   /** Directory containing the project's cartridges. */
   cartridgesDir?: string
   /** Explicit cartridge order. The first matching cartridge wins. */
   cartridgePath?: string[]
-  /** Architecture policy assignments by cartridge name. */
-  architectures?: CartridgeArchitectureAssignments
   /** Site-template root containing sites/<site>/site.xml. */
   siteTemplatePath?: string
   /** Site identifier used to infer the cartridge path from site.xml. */
@@ -107,12 +114,77 @@ export function normalizeCartridgeArchitectureAssignments(
   return normalized
 }
 
+export function resolveCartridgeArchitectureAssignments(
+  cartridgePath: readonly string[],
+  configuration: CartridgeArchitectureConfiguration,
+): ReadonlyMap<CartridgeArchitecture, readonly string[]> {
+  const assignments = new Map(
+    normalizeCartridgeArchitectureAssignments(configuration.architectures ?? {}),
+  )
+  const supportedArchitectures = new Set<string>(CARTRIDGE_ARCHITECTURES)
+  const defaultArchitecture = configuration.defaultArchitecture
+  if (defaultArchitecture !== undefined && !supportedArchitectures.has(defaultArchitecture)) {
+    throw new TypeError(`Unknown default cartridge architecture "${defaultArchitecture}".`)
+  }
+
+  const explicitlyAssigned = new Map<string, CartridgeArchitecture>()
+  for (const [architecture, cartridges] of assignments) {
+    for (const cartridge of cartridges) {
+      explicitlyAssigned.set(cartridge, architecture)
+    }
+  }
+
+  const unassignedCartridges = normalizeCartridgeNames(configuration.unassignedCartridges)
+  for (const cartridge of unassignedCartridges) {
+    const architecture = explicitlyAssigned.get(cartridge)
+    if (architecture) {
+      throw new TypeError(
+        `Cartridge "${cartridge}" is assigned to "${architecture}" and marked unassigned.`,
+      )
+    }
+  }
+
+  if (defaultArchitecture !== undefined) {
+    const unassigned = new Set(unassignedCartridges)
+    const defaultCartridges = normalizeCartridgeNames(cartridgePath).filter(
+      (cartridge) => !explicitlyAssigned.has(cartridge) && !unassigned.has(cartridge),
+    )
+    if (defaultCartridges.length > 0) {
+      assignments.set(
+        defaultArchitecture,
+        normalizeCartridgeNames([
+          ...(assignments.get(defaultArchitecture) ?? []),
+          ...defaultCartridges,
+        ]),
+      )
+    }
+  }
+
+  return assignments
+}
+
+function isCartridgeArchitectureConfiguration(
+  configuration: CartridgeArchitectureAssignments | CartridgeArchitectureConfiguration,
+): configuration is CartridgeArchitectureConfiguration {
+  return (
+    "architectures" in configuration ||
+    "defaultArchitecture" in configuration ||
+    "unassignedCartridges" in configuration
+  )
+}
+
 export function filterCartridgePathByArchitecture(
   cartridgePath: readonly string[],
-  assignments: CartridgeArchitectureAssignments,
+  configuration: CartridgeArchitectureAssignments | CartridgeArchitectureConfiguration,
   selection: CartridgeArchitectureSelection,
 ): string[] {
-  const normalizedAssignments = normalizeCartridgeArchitectureAssignments(assignments)
+  const normalizedConfiguration = isCartridgeArchitectureConfiguration(configuration)
+    ? configuration
+    : { architectures: configuration }
+  const normalizedAssignments = resolveCartridgeArchitectureAssignments(
+    cartridgePath,
+    normalizedConfiguration,
+  )
   const supportedArchitectures = new Set<string>(CARTRIDGE_ARCHITECTURES)
   const selectedArchitectures = [
     ...new Set(selection.architectures ?? []),

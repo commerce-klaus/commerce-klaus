@@ -7,6 +7,7 @@ import type {
 export type {
   CartridgeArchitecture,
   CartridgeArchitectureAssignments,
+  CartridgeArchitectureConfiguration,
   CartridgeArchitectureSelection,
 } from "@commerce-klaus/config"
 export {

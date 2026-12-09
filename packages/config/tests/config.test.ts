@@ -95,6 +95,36 @@ test("filters cartridge paths by architecture without changing precedence", () =
   ).toEqual(["app_custom", "int_payment", "modules"])
 })
 
+test("applies a default architecture and preserves explicit architecture exceptions", () => {
+  const cartridgePath = ["app_custom", "bm_tools", "modules", "app_base"]
+  const configuration = {
+    defaultArchitecture: "storefront-next",
+    architectures: {
+      "sitegenesis-pipelines": ["bm_tools"],
+      sfra: ["app_base"],
+    },
+    unassignedCartridges: ["modules"],
+  } as const
+
+  expect(
+    filterCartridgePathByArchitecture(cartridgePath, configuration, {
+      architectures: ["storefront-next"],
+    }),
+  ).toEqual(["app_custom"])
+
+  expect(
+    filterCartridgePathByArchitecture(cartridgePath, configuration, {
+      architectures: ["sitegenesis-pipelines"],
+    }),
+  ).toEqual(["bm_tools"])
+
+  expect(
+    filterCartridgePathByArchitecture(cartridgePath, configuration, {
+      includeUnassigned: true,
+    }),
+  ).toEqual(["modules"])
+})
+
 test("rejects ambiguous assignments and unknown selected architectures", () => {
   expect(() =>
     filterCartridgePathByArchitecture(
@@ -110,4 +140,23 @@ test("rejects ambiguous assignments and unknown selected architectures", () => {
   expect(() =>
     filterCartridgePathByArchitecture(["app_legacy"], {}, { architectures: ["legacy"] } as never),
   ).toThrow('Unknown cartridge architecture "legacy".')
+})
+
+test("rejects unknown defaults and cartridges assigned while marked unassigned", () => {
+  expect(() =>
+    filterCartridgePathByArchitecture(["app_legacy"], { defaultArchitecture: "legacy" } as never, {
+      includeUnassigned: true,
+    }),
+  ).toThrow('Unknown default cartridge architecture "legacy".')
+
+  expect(() =>
+    filterCartridgePathByArchitecture(
+      ["app_shared"],
+      {
+        architectures: { sfra: ["app_shared"] },
+        unassignedCartridges: ["app_shared"],
+      },
+      { includeUnassigned: true },
+    ),
+  ).toThrow('Cartridge "app_shared" is assigned to "sfra" and marked unassigned.')
 })

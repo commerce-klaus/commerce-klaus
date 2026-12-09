@@ -2,12 +2,13 @@ import type { Linter } from "eslint"
 
 import {
   CARTRIDGE_ARCHITECTURES,
-  normalizeCartridgeArchitectureAssignments,
+  resolveCartridgeArchitectureAssignments,
   resolveCommerceKlausConfig,
   type CartridgeArchitecture,
-  type CartridgeArchitectureAssignments,
+  type CartridgeArchitectureConfiguration,
   type LoadCommerceKlausConfigOptions,
 } from "@commerce-klaus/config"
+import { inferCartridgeOrder } from "@commerce-klaus/sfcc-module-resolver/resolution"
 import path from "node:path"
 
 import sfcc from "../plugins/sfcc/index.js"
@@ -25,9 +26,8 @@ export interface StorefrontConfigOptions {
   files?: string[]
 }
 
-export interface CartridgeArchitectureConfigOptions extends LoadCommerceKlausConfigOptions {
-  /** Architecture assignments that override the central project configuration. */
-  architectures?: CartridgeArchitectureAssignments
+export interface CartridgeArchitectureConfigOptions
+  extends LoadCommerceKlausConfigOptions, CartridgeArchitectureConfiguration {
   /** Base directory that overrides the central project configuration. */
   cartridgesDir?: string
 }
@@ -123,13 +123,26 @@ export function createCartridgeArchitectureConfig(
     cwd,
     configFile: options.configFile,
   })
-  const assignments = normalizeCartridgeArchitectureAssignments(
-    options.architectures ?? centralConfig.architectures ?? {},
-  )
-  const cartridgesDir = getGlobCartridgesDir(
-    options.cartridgesDir ?? centralConfig.cartridgesDir ?? "cartridges",
-    cwd,
-  )
+  const architectureConfig: CartridgeArchitectureConfiguration = {
+    defaultArchitecture: options.defaultArchitecture ?? centralConfig.defaultArchitecture,
+    architectures: options.architectures ?? centralConfig.architectures,
+    unassignedCartridges: options.unassignedCartridges ?? centralConfig.unassignedCartridges,
+  }
+  const resolvedCartridgesDir = options.cartridgesDir ?? centralConfig.cartridgesDir ?? "cartridges"
+  const cartridgePath =
+    centralConfig.cartridgePath ??
+    (architectureConfig.defaultArchitecture
+      ? inferCartridgeOrder({
+          cartridgesDir: resolvedCartridgesDir,
+          cwd,
+          siteTemplatePath: centralConfig.siteTemplatePath,
+          site: centralConfig.site,
+          solutionConfigPath: centralConfig.solutionConfigPath,
+          envCartridgePath: centralConfig.envCartridgePath,
+        }).map((cartridgeRoot) => path.basename(cartridgeRoot))
+      : [])
+  const assignments = resolveCartridgeArchitectureAssignments(cartridgePath, architectureConfig)
+  const cartridgesDir = getGlobCartridgesDir(resolvedCartridgesDir, cwd)
 
   return CARTRIDGE_ARCHITECTURES.flatMap((architecture) => {
     const cartridges = assignments.get(architecture)

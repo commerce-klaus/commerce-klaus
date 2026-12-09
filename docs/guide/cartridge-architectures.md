@@ -16,18 +16,22 @@ import { defineConfig } from "@commerce-klaus/config"
 
 export default defineConfig({
   cartridgePath: ["app_headless", "bc_custom_api", "app_storefront_base", "bm_tools", "modules"],
+  defaultArchitecture: "storefront-next",
   architectures: {
-    "storefront-next": ["app_headless", "bc_custom_api"],
     sfra: ["app_storefront_base"],
     "sitegenesis-controllers": ["bm_tools"],
   },
+  unassignedCartridges: ["modules"],
 })
 ```
 
-Each cartridge can have at most one architecture. Commerce Klaus rejects
-unknown labels and ambiguous assignments instead of relying on configuration
-order. A cartridge can remain unassigned when it is shared infrastructure or
-when no architecture-specific policy should apply.
+The default applies to cartridges in the effective cartridge path that have no
+explicit architecture assignment. Explicit assignments take precedence, and
+`unassignedCartridges` opts shared infrastructure out of the default. Each
+cartridge can have at most one architecture. Commerce Klaus rejects unknown
+labels and ambiguous assignments instead of relying on configuration order.
+A cartridge can remain unassigned when no architecture-specific policy should
+apply.
 
 Architecture assignments complement the
 [cartridge path](/guide/cartridges-and-cartridge-paths). The path still decides

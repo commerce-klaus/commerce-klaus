@@ -38,11 +38,13 @@ import { defineConfig } from "@commerce-klaus/config"
 
 export default defineConfig({
   cartridgesDir: "cartridges",
+  cartridgePath: ["app_headless", "bc_custom_api", "app_storefront_base", "bm_tools", "modules"],
+  defaultArchitecture: "storefront-next",
   architectures: {
-    "storefront-next": ["app_headless", "bc_custom_api"],
-    sfra: ["app_storefront_base", "modules"],
+    sfra: ["app_storefront_base"],
     "sitegenesis-controllers": ["bm_tools"],
   },
+  unassignedCartridges: ["modules"],
   siteTemplatePath: "sites/site_template",
   site: "RefArch",
 })
@@ -62,15 +64,17 @@ configuration stable when a tool runs from a package or cartridge directory.
 
 ## Options
 
-| Option               | Type                                               | Description                                                                       |
-| -------------------- | -------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `cartridgesDir`      | `string`                                           | Directory containing the project cartridges.                                      |
-| `cartridgePath`      | `string[]`                                         | Explicit cartridge order. The first matching cartridge wins.                      |
-| `architectures`      | `Partial<Record<CartridgeArchitecture, string[]>>` | Architecture policy assignments by cartridge name.                                |
-| `siteTemplatePath`   | `string`                                           | Site-template root containing `sites/<site>/site.xml`.                            |
-| `site`               | `string`                                           | Site identifier used to read `custom-cartridges` from `site.xml`.                 |
-| `solutionConfigPath` | `string`                                           | Solution `jsconfig.json` or `tsconfig.json` used to infer cartridge order.        |
-| `envCartridgePath`   | `string`                                           | Colon- or comma-separated cartridge order, matching Salesforce `SFCC_CARTRIDGES`. |
+| Option                 | Type                                               | Description                                                                                         |
+| ---------------------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `cartridgesDir`        | `string`                                           | Directory containing the project cartridges.                                                        |
+| `cartridgePath`        | `string[]`                                         | Explicit cartridge order. The first matching cartridge wins.                                        |
+| `defaultArchitecture`  | `CartridgeArchitecture`                            | Architecture assigned to effective-path cartridges without another assignment.                      |
+| `architectures`        | `Partial<Record<CartridgeArchitecture, string[]>>` | Explicit architecture policy assignments by cartridge name; these take precedence over the default. |
+| `unassignedCartridges` | `string[]`                                         | Cartridges to leave unassigned instead of applying `defaultArchitecture`.                           |
+| `siteTemplatePath`     | `string`                                           | Site-template root containing `sites/<site>/site.xml`.                                              |
+| `site`                 | `string`                                           | Site identifier used to read `custom-cartridges` from `site.xml`.                                   |
+| `solutionConfigPath`   | `string`                                           | Solution `jsconfig.json` or `tsconfig.json` used to infer cartridge order.                          |
+| `envCartridgePath`     | `string`                                           | Colon- or comma-separated cartridge order, matching Salesforce `SFCC_CARTRIDGES`.                   |
 
 ## Cartridge architectures
 
@@ -80,17 +84,20 @@ Read [Cartridge architectures](/guide/cartridge-architectures) for detailed
 profiles, the ESLint policy matrix, focused test selection, and guidance for
 mixed storefront generations.
 
-The optional `architectures` map is most useful in repositories that contain
-more than one storefront generation. Assign each cartridge to at most one
-architecture:
+Use `defaultArchitecture` when most cartridges follow the same policy. Explicit
+`architectures` assignments override that default, while
+`unassignedCartridges` preserves shared infrastructure that should receive no
+architecture policy. The default applies to the effective cartridge path,
+whether configured directly or inferred:
 
 ```ts [commerce-klaus.config.ts]
 export default defineConfig({
+  defaultArchitecture: "storefront-next",
   architectures: {
-    "storefront-next": ["app_headless", "bc_custom_api"],
     sfra: ["app_storefront_base"],
     "sitegenesis-controllers": ["bm_tools"],
   },
+  unassignedCartridges: ["modules"],
 })
 ```
 

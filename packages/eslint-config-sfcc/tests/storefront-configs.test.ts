@@ -223,6 +223,70 @@ test("loads architecture assignments from the central project config", () => {
   }
 })
 
+test("applies the default architecture to the effective cartridge path", () => {
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "sfcc-default-architecture-"))
+  const nestedCwd = path.join(tempRoot, "packages", "example")
+  fs.mkdirSync(nestedCwd, { recursive: true })
+  fs.writeFileSync(
+    path.join(tempRoot, "commerce-klaus.config.js"),
+    `export default {
+        cartridgesDir: "commerce/cartridges",
+        cartridgePath: ["app_headless", "bm_tools", "modules", "app_sfra"],
+        defaultArchitecture: "storefront-next",
+        architectures: {
+          sfra: ["app_sfra"],
+          "sitegenesis-pipelines": ["bm_tools"],
+        },
+        unassignedCartridges: ["modules"],
+      }\n`,
+  )
+
+  try {
+    const config = createCartridgeArchitectureConfig({ cwd: nestedCwd })
+
+    expect(config.map(({ name, files }) => ({ name, files }))).toEqual([
+      {
+        name: "@commerce-klaus/eslint-config-sfcc/storefront-next",
+        files: ["../../commerce/cartridges/app_headless/**/*.{js,ds}"],
+      },
+      {
+        name: "@commerce-klaus/eslint-config-sfcc/sfra",
+        files: ["../../commerce/cartridges/app_sfra/**/*.{js,ds}"],
+      },
+      {
+        name: "@commerce-klaus/eslint-config-sfcc/sitegenesis-pipelines",
+        files: ["../../commerce/cartridges/bm_tools/**/*.{js,ds}"],
+      },
+    ])
+  } finally {
+    fs.rmSync(tempRoot, { force: true, recursive: true })
+  }
+})
+
+test("infers the effective cartridge path when applying a default architecture", () => {
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "sfcc-inferred-default-architecture-"))
+  const projectDirectory = path.join(tempRoot, "project")
+  const cartridgesDir = path.join(projectDirectory, "cartridges")
+  fs.mkdirSync(path.join(cartridgesDir, "app_base"), { recursive: true })
+  fs.mkdirSync(path.join(cartridgesDir, "modules"), { recursive: true })
+  fs.writeFileSync(
+    path.join(projectDirectory, "commerce-klaus.config.js"),
+    `export default {
+        cartridgesDir: "cartridges",
+        defaultArchitecture: "pwa",
+        unassignedCartridges: ["modules"],
+      }\n`,
+  )
+
+  try {
+    const config = createCartridgeArchitectureConfig({ cwd: projectDirectory })
+
+    expect(config.map(({ files }) => files)).toEqual([["cartridges/app_base/**/*.{js,ds}"]])
+  } finally {
+    fs.rmSync(tempRoot, { force: true, recursive: true })
+  }
+})
+
 test("rejects ambiguous or unknown architecture assignments", () => {
   expect(() =>
     createCartridgeArchitectureConfig({

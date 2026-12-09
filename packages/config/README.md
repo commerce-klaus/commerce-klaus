@@ -32,10 +32,12 @@ import { defineConfig } from "@commerce-klaus/config"
 
 export default defineConfig({
   cartridgesDir: "cartridges",
+  cartridgePath: ["app_headless", "app_storefront_base", "modules"],
+  defaultArchitecture: "storefront-next",
   architectures: {
-    "storefront-next": ["app_headless"],
     sfra: ["app_storefront_base"],
   },
+  unassignedCartridges: ["modules"],
   solutionConfigPath: "cartridges/jsconfig.json",
   siteTemplatePath: "sites/site_template",
   site: "RefArch",
@@ -46,7 +48,8 @@ Paths are resolved relative to the configuration file. Explicit package options
 and CLI flags override matching central values.
 
 Custom tooling can use `filterCartridgePathByArchitecture()` to derive focused
-paths from the same assignments without changing cartridge precedence.
+paths from the same architecture configuration without changing cartridge
+precedence.
 
 ## Documentation
 

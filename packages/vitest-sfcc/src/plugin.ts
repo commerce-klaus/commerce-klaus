@@ -1,7 +1,7 @@
 import {
   filterCartridgePathByArchitecture,
   resolveCommerceKlausConfig,
-  type CartridgeArchitectureAssignments,
+  type CartridgeArchitectureConfiguration,
   type CartridgeArchitectureSelection,
 } from "@commerce-klaus/config"
 import { resolveCustomApiDefinitions } from "@commerce-klaus/sfcc-module-resolver/custom-apis"
@@ -36,9 +36,8 @@ export interface SfccHookDiscoveryOptions {
   cartridges: string[]
 }
 
-export interface SfccVitestOptions extends ModuleResolutionOptions {
-  /** Architecture assignments that override the central project configuration. */
-  architectures?: CartridgeArchitectureAssignments
+export interface SfccVitestOptions
+  extends ModuleResolutionOptions, CartridgeArchitectureConfiguration {
   /** Limit the effective cartridge path to selected architecture roles and shared cartridges. */
   cartridgeSelection?: CartridgeArchitectureSelection
   hookDiscovery?: false | SfccHookDiscoveryOptions
@@ -80,12 +79,16 @@ function getSelectedCartridgeRoots(options: SfccVitestOptions): string[] {
   const config = resolveCommerceKlausConfig({
     cwd: options.cwd,
     configFile: options.configFile,
-    overrides: { architectures: options.architectures },
+    overrides: {
+      architectures: options.architectures,
+      defaultArchitecture: options.defaultArchitecture,
+      unassignedCartridges: options.unassignedCartridges,
+    },
   })
   const selectedNames = new Set(
     filterCartridgePathByArchitecture(
       cartridgeRoots.map((root) => path.basename(root)),
-      config.architectures ?? {},
+      config,
       options.cartridgeSelection,
     ),
   )
