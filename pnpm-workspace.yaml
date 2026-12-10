@@ -5,42 +5,38 @@ packages:
   - examples/*
 
 catalogMode: manual
-cleanupUnusedCatalogs: true
 
 catalog:
-  "@salesforce/b2c-tooling-sdk": ^2.18.0
-  "@eslint/js": ^10.0.1
-  "@es-joy/jsdoccomment": ^1.0.0
-  "@oclif/core": ^5.0.0
-  "@salesforce/b2c-cli": ^2.0.0
-  "@types/node": ^26.0.0
-  "@typescript-eslint/eslint-plugin": ^8.68.0
-  "@typescript-eslint/parser": ^8.68.0
-  "@vitest/coverage-v8": 5.1.2
-  acorn: ^8.18.0
-  acorn-walk: ^8.3.5
-  eslint: ^10.0.1
-  eslint-plugin-sonarjs: ^4.2.0
-  eslint-plugin-unicorn: ^80.0.0
-  fast-xml-parser: ^5.8.0
-  globals: ^17.4.0
-  oxlint: ^1.79.0
-  typescript: npm:@typescript/typescript6@^6.0.2
-  typescript-legacy: npm:@typescript/typescript6@^6.0.2
-  typescript-7: npm:typescript@7.1.0-dev.20261202.1
-  vite: npm:@voidzero-dev/vite-plus-core@latest
-  vitest: 5.1.2
-  vite-plus: latest
+  unused: prune
+  entries:
+    "@salesforce/b2c-tooling-sdk": ^2.18.0
+    "@eslint/js": ^10.0.1
+    "@es-joy/jsdoccomment": ^1.0.0
+    "@oclif/core": ^5.0.0
+    "@salesforce/b2c-cli": ^2.0.0
+    "@types/node": ^26.0.0
+    "@typescript-eslint/eslint-plugin": ^8.68.0
+    "@typescript-eslint/parser": ^8.68.0
+    "@vitest/coverage-v8": 5.1.2
+    acorn: ^8.18.0
+    acorn-walk: ^8.3.5
+    eslint: ^10.0.1
+    eslint-plugin-sonarjs: ^4.2.0
+    eslint-plugin-unicorn: ^80.0.0
+    fast-xml-parser: ^5.8.0
+    globals: ^17.4.0
+    oxlint: ^1.79.0
+    typescript: npm:@typescript/typescript6@^6.0.2
+    typescript-legacy: npm:@typescript/typescript6@^6.0.2
+    typescript-7: npm:typescript@7.1.0-dev.20261202.1
+    vite: npm:@voidzero-dev/vite-plus-core@latest
+    vitest: 5.1.2
+    vite-plus: latest
 overrides:
   vite@*: "catalog:"
   vitest@*: "catalog:"
-peerDependencyRules:
-  allowAny:
-    - vite
-    - vitest
-  allowedVersions:
-    vite: "*"
-    vitest: "*"
+  "vite:peer": "*"
+  "vitest:peer": "*"
 allowBuilds:
   protobufjs: false
   yarn: false
