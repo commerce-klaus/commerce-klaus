@@ -1,5 +1,19 @@
 # @commerce-klaus/vitest-sfcc
 
+## 1.2.0
+
+### Minor Changes
+
+- 12e0edf: Support a default cartridge architecture with explicit overrides and unassigned exceptions.
+
+### Patch Changes
+
+- 813898d: Leave imports outside the configured cartridge path to Vite instead of treating them as SFCC modules.
+- Updated dependencies [29a1fa5]
+- Updated dependencies [12e0edf]
+  - @commerce-klaus/sfcc-module-resolver@2.2.1
+  - @commerce-klaus/config@1.2.0
+
 ## 1.1.2
 
 ### Patch Changes

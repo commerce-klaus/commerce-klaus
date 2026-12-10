@@ -1,5 +1,13 @@
 # @commerce-klaus/sfcc-module-resolver
 
+## 2.2.1
+
+### Patch Changes
+
+- 29a1fa5: Reuse Salesforce B2C CartridgeResolver semantics for cartridge, relative, modules, and super-module resolution.
+- Updated dependencies [12e0edf]
+  - @commerce-klaus/config@1.2.0
+
 ## 2.2.0
 
 ### Minor Changes

@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.2.0
+
+### Minor Changes
+
+- 12e0edf: Support a default cartridge architecture with explicit overrides and unassigned exceptions.
+
+### Patch Changes
+
+- 806c0cf: Disable Oxlint's `typescript/no-require-imports` rule for SFCC cartridge files that use CommonJS.
+- Updated dependencies [29a1fa5]
+- Updated dependencies [12e0edf]
+  - @commerce-klaus/sfcc-module-resolver@2.2.1
+  - @commerce-klaus/config@1.2.0
+
 ## 2.1.0
 
 ### Minor Changes

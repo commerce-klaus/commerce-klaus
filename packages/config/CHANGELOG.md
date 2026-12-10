@@ -1,5 +1,11 @@
 # @commerce-klaus/config
 
+## 1.2.0
+
+### Minor Changes
+
+- 12e0edf: Support a default cartridge architecture with explicit overrides and unassigned exceptions.
+
 ## 1.1.0
 
 ### Minor Changes
