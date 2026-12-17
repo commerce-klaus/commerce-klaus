@@ -1,4 +1,5 @@
-import { ESLint } from "eslint"
+import tsParser from "@typescript-eslint/parser"
+import { ESLint, type Linter } from "eslint"
 import unicorn from "eslint-plugin-unicorn"
 import { expect, test, describe } from "vite-plus/test"
 
@@ -102,6 +103,146 @@ function createGreeting(name) {
     expect(baseline.some((message) => message.ruleId === `unicorn/${rule}`)).toBe(true)
     const messages = await lintText([...config, ...sfccRecommended], code, "fixture.js")
     expect(messages.some((message) => message.ruleId === `unicorn/${rule}`)).toBe(false)
+  })
+
+  test.each<{
+    rule: string
+    code: string
+    options?: object | string
+  }>([
+    {
+      rule: "iteration-fallback-style",
+      code: "if (items != null) { for (let item of items) { consume(item) } }",
+      options: "fallback",
+    },
+    {
+      rule: "no-null",
+      code: "module.exports = value === null",
+      options: { checkStrictEquality: true },
+    },
+    { rule: "no-this-outside-of-class", code: "module.exports = { run() { return this.value } }" },
+    {
+      rule: "no-typeof-undefined",
+      code: 'if (typeof Promise !== "undefined") use(Promise)',
+      options: { checkGlobalVariables: true },
+    },
+    {
+      rule: "no-unnecessary-polyfills",
+      code: 'require("promise-polyfill")',
+      options: { targets: { node: "24" } },
+    },
+    {
+      rule: "prefer-dispose",
+      code: "function read() { const file = open(); try { return file.read() } finally { file.close() } }",
+    },
+    { rule: "prefer-error-is-error", code: "module.exports = error instanceof Error" },
+    { rule: "prefer-get-or-insert-computed", code: "map.getOrInsert(key, expensive())" },
+    { rule: "prefer-iterator-concat", code: "for (const x of [...a, ...b]) consume(x)" },
+    {
+      rule: "prefer-iterator-zip",
+      code: "for (let i = 0; i < Math.min(a.length, b.length); i++) { consume(a[i], b[i]) }",
+    },
+    {
+      rule: "prefer-regexp-escape",
+      code: 'const escapeRegExp = string => string.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&")',
+    },
+    {
+      rule: "prefer-single-replace",
+      code: 'module.exports = text.replace(/a/g, "").replace(/b/g, "")',
+    },
+    {
+      rule: "prefer-smaller-scope",
+      code: "function run(items) { for (let i = 0; i < items.length; i++) { let value; if (items[i]) { value = compute(items[i]); consume(value) } } }",
+    },
+    {
+      rule: "prefer-temporal",
+      code: "module.exports = Date.now()",
+      options: { checkDateNow: true },
+    },
+    { rule: "prefer-uint8array-base64", code: 'Buffer.from("aGVsbG8=", "base64")' },
+    {
+      rule: "prefer-uint8array-hex",
+      code: 'Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("")',
+    },
+  ])("suppresses incompatible $rule diagnostics", async ({ rule, code, options }) => {
+    const setting: Linter.RuleEntry = options ? ["error", options] : "error"
+    const config = [unicornRecommended, { rules: { [`unicorn/${rule}`]: setting } }]
+    const baseline = await lintText(config, code, "fixture.js")
+    expect(baseline.some((message) => message.ruleId === `unicorn/${rule}`)).toBe(true)
+    const messages = await lintText([...config, ...sfccRecommended], code, "fixture.js")
+    expect(messages.some((message) => message.ruleId === `unicorn/${rule}`)).toBe(false)
+  })
+
+  test("preserves Unicorn's no-array-reduce recommendation", async () => {
+    const code = "const result = values.reduce((acc, value) => acc > value ? acc : value, 0)"
+    const messages = await lint(code)
+    expect(messages.some((message) => message.ruleId === "unicorn/no-array-reduce")).toBe(true)
+  })
+
+  test("does not recommend unavailable AggregateError for typed error collections", async () => {
+    const code = 'function report(errors: Error[]) { if (errors.length) throw new Error("errors") }'
+    const config = [
+      unicornRecommended,
+      {
+        files: ["**/*.ts"],
+        languageOptions: { parser: tsParser },
+        rules: { "unicorn/prefer-aggregate-error": "error" as const },
+      },
+    ]
+    const baseline = await lintText(config, code, "fixture.ts")
+    expect(baseline.some((message) => message.ruleId === "unicorn/prefer-aggregate-error")).toBe(
+      true,
+    )
+    const messages = await lintText([...config, ...sfccRecommended], code, "fixture.ts")
+    expect(messages.some((message) => message.ruleId === "unicorn/prefer-aggregate-error")).toBe(
+      false,
+    )
+  })
+
+  test.each([
+    [
+      "no-array-reduce",
+      "const values = [1, 2]; const result = values.reduce((acc, value) => acc > value ? acc : value, 0); module.exports = result",
+      "sfcc/rhino-const-compat",
+    ],
+    [
+      "prefer-smaller-scope",
+      "function run(items) { for (let i = 0; i < items.length; i++) { let value; if (items[i]) { value = compute(items[i]); consume(value) } } }",
+      "sfcc/rhino-const-compat",
+    ],
+    [
+      "prefer-block-statement-over-iife",
+      "function run(items) { for (let i = 0; i < items.length; i++) { (function () { const value = items[i]; consume(value) })() } }",
+      "sfcc/rhino-const-compat",
+    ],
+  ])("%s autofix conflicts with SFCC loop scoping", async (rule, code, sfccRule) => {
+    const config = [{ plugins: { unicorn }, rules: { [`unicorn/${rule}`]: "error" as const } }]
+    const eslint = new ESLint({ overrideConfigFile: true, overrideConfig: config, fix: true })
+    const [result] = await eslint.lintText(code, { filePath: "fixture.js" })
+    expect(result?.output).toBeDefined()
+    const messages = await lintText(sfccRecommended, result?.output ?? code, "fixture.js")
+    expect(messages.some((message) => message.ruleId === sfccRule)).toBe(true)
+  })
+
+  test.each([
+    [
+      "prefer-single-replace",
+      'module.exports = text.replace(/a/g, "").replace(/b/g, "")',
+      "replaceAll",
+    ],
+    ["prefer-error-is-error", "module.exports = error instanceof Error", "Error.isError"],
+  ])("%s cannot autofix to an unavailable API", async (rule, code, unsupported) => {
+    const config = [{ plugins: { unicorn }, rules: { [`unicorn/${rule}`]: "error" as const } }]
+    const baseline = new ESLint({ overrideConfigFile: true, overrideConfig: config, fix: true })
+    const guarded = new ESLint({
+      overrideConfigFile: true,
+      overrideConfig: [...config, ...sfccRecommended],
+      fix: true,
+    })
+    const [baselineResult] = await baseline.lintText(code, { filePath: "fixture.js" })
+    const [guardedResult] = await guarded.lintText(code, { filePath: "fixture.js" })
+    expect(baselineResult?.output).toContain(unsupported)
+    expect(guardedResult?.output ?? code).not.toContain(unsupported)
   })
 
   test("flags legacy underscore controller filename", async () => {

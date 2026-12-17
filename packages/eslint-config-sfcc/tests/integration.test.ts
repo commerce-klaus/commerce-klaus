@@ -116,6 +116,33 @@ describe("ESLint and Oxlint rule compatibility", () => {
     execFileSync(vitePlus, ["pack"], { cwd: packageRoot })
   }, INTEGRATION_TEST_TIMEOUT)
 
+  test(
+    "disables incompatible native Unicorn rules in cartridge files",
+    () => {
+      const code =
+        "const values = [3, 1]; module.exports = { empty: null, max: values.reduce((a, b) => a > b ? a : b, 0), sorted: values.sort() }"
+      const config = (useOverride: boolean) => (directory: string) => {
+        fs.writeFileSync(
+          path.join(directory, "oxlint.config.mjs"),
+          `import config from "@commerce-klaus/eslint-config-sfcc/configs/oxlint"
+config.lint.rules = { "unicorn/no-null": "error", "unicorn/no-array-reduce": "error", "unicorn/no-array-sort": "error" }
+${useOverride ? "" : "config.lint.overrides = []"}
+export default config
+`,
+        )
+      }
+      const baseline = lintWithOxlint(code, undefined, config(false))
+      expect(baseline).toContain("unicorn(no-null)")
+      expect(baseline).toContain("unicorn(no-array-reduce)")
+      expect(baseline).toContain("unicorn(no-array-sort)")
+      const output = lintWithOxlint(code, undefined, config(true))
+      expect(output).not.toContain("unicorn(no-null)")
+      expect(output).toContain("unicorn(no-array-reduce)")
+      expect(output).not.toContain("unicorn(no-array-sort)")
+    },
+    INTEGRATION_TEST_TIMEOUT,
+  )
+
   test("applies destructuring fixes and opt-in suggestions in Oxlint", () => {
     const temporaryDir = fs.mkdtempSync(path.join(os.tmpdir(), "commerce-klaus-destructuring-"))
     try {

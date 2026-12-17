@@ -87,6 +87,23 @@ describe("compatibility presets", () => {
     expect(await lint([...recommended, ...compatibility22_7])).toHaveLength(0)
   })
 
+  test("compatibility-21.2 prevents Unicorn from fixing Object.keys to Object.values", async () => {
+    const code =
+      "const values = Object.keys(object).map(key => object[key]); module.exports = values"
+    const config = [unicorn.configs.recommended, ...recommended]
+    const current = new ESLint({ overrideConfigFile: true, overrideConfig: config, fix: true })
+    const legacy = new ESLint({
+      overrideConfigFile: true,
+      overrideConfig: [...config, ...compatibility21_2],
+      fix: true,
+    })
+    const path = "cartridges/app_custom/cartridge/scripts/example.js"
+    const [currentResult] = await current.lintText(code, { filePath: path })
+    const [legacyResult] = await legacy.lintText(code, { filePath: path })
+    expect(currentResult?.output).toContain("Object.values")
+    expect(legacyResult?.output ?? code).not.toContain("Object.values")
+  })
+
   test("keeps unverified numeric separator fixes out of both compatibility modes", async () => {
     const config = [
       unicorn.configs.recommended,
@@ -141,10 +158,12 @@ describe("compatibility presets", () => {
       }
       const eslintConfig = createCompatibilityConfig(version, options)[0]
 
+      const { "unicorn/prefer-object-iterable-methods": _eslintOnly, ...oxlintRules } =
+        eslintConfig?.rules ?? {}
       expect(createOxlintCompatibilityOverride(version, options)).toEqual({
         files: eslintConfig?.files,
         excludeFiles: eslintConfig?.ignores,
-        rules: eslintConfig?.rules,
+        rules: oxlintRules,
       })
     },
   )

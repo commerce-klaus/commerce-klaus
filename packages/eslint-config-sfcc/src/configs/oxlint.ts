@@ -5,6 +5,7 @@ import pluginESx from "eslint-plugin-es-x"
 import esRules from "../rules/es.js"
 import sfccRules from "../rules/sfcc.js"
 import sitegenesisRules from "../rules/sitegenesis.js"
+import unicornRules from "../rules/unicorn.js"
 import {
   createCompatibilityConfig,
   type CompatibilityConfigOptions,
@@ -32,6 +33,33 @@ const {
 
 const restrictToES2015Rules = pluginESx.configs["restrict-to-es2015"].rules ?? {}
 
+// Only include Unicorn rules implemented by Oxlint; the shared record also contains ESLint-only rules.
+const oxlintUnicornRuleNames = [
+  "no-array-reverse",
+  "no-array-sort",
+  "no-immediate-mutation",
+  "no-null",
+  "no-typeof-undefined",
+  "no-useless-iterator-to-array",
+  "numeric-separators-style",
+  "prefer-array-find",
+  "prefer-array-flat",
+  "prefer-array-flat-map",
+  "prefer-at",
+  "prefer-class-fields",
+  "prefer-default-parameters",
+  "prefer-logical-operator-over-ternary",
+  "prefer-modern-math-apis",
+  "prefer-module",
+  "prefer-optional-catch-binding",
+  "prefer-reflect-apply",
+  "prefer-spread",
+  "prefer-string-raw",
+  "prefer-string-replace-all",
+  "prefer-structured-clone",
+  "text-encoding-identifier-case",
+]
+
 export const oxlintEsRules: NonNullable<Linter.Config["rules"]> = {
   ...restrictToES2015Rules,
   ...esRules,
@@ -40,6 +68,9 @@ export const oxlintEsRules: NonNullable<Linter.Config["rules"]> = {
 export const oxlintRules: NonNullable<Linter.Config["rules"]> = {
   ...oxlintSfccRules,
   ...sitegenesisRules,
+  ...Object.fromEntries(
+    oxlintUnicornRuleNames.map((name) => [`unicorn/${name}`, unicornRules[`unicorn/${name}`]]),
+  ),
   "typescript/no-require-imports": "off",
 }
 
@@ -79,10 +110,11 @@ export function createOxlintCompatibilityOverride(
   options: CompatibilityConfigOptions = {},
 ): OxlintRuleOverride {
   const [config] = createCompatibilityConfig(version, options)
-  if (!config) {
+  if (!config?.rules) {
     throw new TypeError("The SFCC compatibility config did not produce an override.")
   }
-  return toOxlintRuleOverride(config)
+  const { "unicorn/prefer-object-iterable-methods": _eslintOnly, ...rules } = config.rules
+  return toOxlintRuleOverride({ ...config, rules })
 }
 
 /** Creates the Oxlint override that requires generated project types. */

@@ -921,11 +921,16 @@ The recommended config deliberately disables selected rules from commonly used E
 The compatibility overrides cover:
 
 - **ESLint recommended and core rules:** disables rules such as `object-shorthand`, `prefer-object-spread`, `prefer-rest-params`, and `prefer-spread` that can suggest unsupported syntax or APIs. The core `prefer-const` rule is replaced by SFCC-aware rules that account for Rhino's scoping behavior.
-- **`eslint-plugin-unicorn`:** disables modern syntax and API preferences such as `prefer-at`, `prefer-module`, `prefer-spread`, and `prefer-string-replace-all`, as well as rules whose fixes or assumptions are unsafe for the SFCC script runtime.
+- **`eslint-plugin-unicorn`:** disables modern syntax and API preferences such as `prefer-at`, `prefer-module`, `prefer-spread`, and `prefer-string-replace-all`, as well as rules whose fixes or assumptions are unsafe for the SFCC script runtime. This includes fixes that introduce loop-scoped `const`, `replaceAll`, or unavailable globals, and recommendations that treat browser or Node.js targets as the runtime. In compatibility mode 21.2, `prefer-object-iterable-methods` is also disabled because it can introduce `Object.values`.
 - **`typescript-eslint`:** disables `@typescript-eslint/no-require-imports` and Oxlint's `typescript/no-require-imports` because SFCC server-side modules use CommonJS `require()`.
 - **`eslint-plugin-sonarjs`:** disables `sonarjs/no-implicit-global` because its assumptions conflict with SFCC's server-side module environment.
 
 These overrides only take effect for rules enabled by another config in your ESLint setup; this package does not otherwise enable the external presets.
+The Oxlint preset also disables the corresponding Unicorn rules that Oxlint implements. Apply the SFCC override after the external rules; later explicit rule settings can re-enable them.
+
+::: warning Review `no-array-reduce` fixes
+`unicorn/no-array-reduce` remains enabled when another config recommends it. Its ESLint autofix can introduce loop-scoped `const` bindings that conflict with `sfcc/rhino-const-compat`; review the result before using it in a cartridge.
+:::
 
 ### Use Oxlint for daily linting
 

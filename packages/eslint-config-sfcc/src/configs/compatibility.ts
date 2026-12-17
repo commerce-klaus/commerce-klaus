@@ -26,6 +26,7 @@ const compatibilityRules: Record<CompatibilityVersion, Linter.RulesRecord> = {
     "unicorn/prefer-bigint-literals": "off",
     "unicorn/prefer-global-this": "off",
     "unicorn/prefer-object-from-entries": "off",
+    "unicorn/prefer-object-iterable-methods": "off",
   },
   "22.7": {},
 }
