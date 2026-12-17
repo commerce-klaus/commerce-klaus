@@ -7,6 +7,7 @@ const unicorn: Linter.RulesRecord = {
   "unicorn/no-asterisk-prefix-in-documentation-comments": "off", // SFCC uses standard JSDoc annotations.
 
   "unicorn/no-array-sort": "off", // Array#toSorted is unavailable.
+  "unicorn/no-array-sort-for-min-max": "off", // Suggestions introduce spread syntax.
   "unicorn/no-array-reverse": "off", // Array#toReversed is unavailable.
   "unicorn/no-array-splice": "off", // Array#toSpliced is unavailable.
   "unicorn/no-computed-property-existence-check": "off", // Object.hasOwn is unavailable.
@@ -14,6 +15,7 @@ const unicorn: Linter.RulesRecord = {
 
   "unicorn/no-for-loop": "off", // SFCC collections are not Rhino iterables.
   "unicorn/no-for-each": "off", // for-of replacements can break SFCC host objects.
+  "unicorn/no-immediate-mutation": "off", // Fixes can introduce spread syntax.
 
   "unicorn/numeric-separators-style": "off", // Numeric separators are unsupported syntax.
 
@@ -31,8 +33,10 @@ const unicorn: Linter.RulesRecord = {
   "unicorn/prefer-iterator-to-array-at-end": "off", // Iterator#toArray is unavailable.
   "unicorn/prefer-logical-operator-over-ternary": "off", // Can suggest unsupported nullish syntax.
   "unicorn/prefer-modern-math-apis": "off", // Suggested Math APIs are unavailable.
+  "unicorn/prefer-map-from-entries": "off", // Fixes can introduce spread syntax.
   "unicorn/prefer-module": "off", // Cartridge modules use CommonJS.
   "unicorn/prefer-optional-catch-binding": "off", // Optional catch bindings are unsupported syntax.
+  "unicorn/prefer-object-destructuring-defaults": "off", // Destructuring defaults are unsupported.
   "unicorn/prefer-private-class-fields": "off", // Private fields are unsupported syntax.
   "unicorn/prefer-promise-try": "off", // Promise.try is unavailable.
   "unicorn/prefer-promise-with-resolvers": "off", // Promise.withResolvers is unavailable.

@@ -116,6 +116,49 @@ describe("ESLint and Oxlint rule compatibility", () => {
     execFileSync(vitePlus, ["pack"], { cwd: packageRoot })
   }, INTEGRATION_TEST_TIMEOUT)
 
+  test("applies destructuring fixes and opt-in suggestions in Oxlint", () => {
+    const temporaryDir = fs.mkdtempSync(path.join(os.tmpdir(), "commerce-klaus-destructuring-"))
+    try {
+      const configFile = path.join(temporaryDir, "oxlint.config.mjs")
+      const sampleFile = path.join(temporaryDir, "sample.js")
+      const packageLink = path.join(temporaryDir, "node_modules/@commerce-klaus/eslint-config-sfcc")
+      fs.mkdirSync(path.dirname(packageLink), { recursive: true })
+      fs.symlinkSync(packageRoot, packageLink, "junction")
+      fs.writeFileSync(
+        configFile,
+        `export default {
+          lint: {
+            categories: { correctness: "off" },
+            jsPlugins: ["@commerce-klaus/eslint-config-sfcc/oxlint/sfcc"],
+            rules: { "sfcc/no-unsupported-destructuring": "error" },
+          },
+        }`,
+      )
+      fs.writeFileSync(
+        sampleFile,
+        'const { value = "default" } = source;\nconst [first, ...rest] = values;\n',
+      )
+      const fixed = spawnSync(oxlint, ["--config", configFile, "--fix", sampleFile], {
+        cwd: temporaryDir,
+        encoding: "utf8",
+      })
+      expect(fixed.status, `${fixed.stdout}${fixed.stderr}`).toBe(1)
+      const afterFix = fs.readFileSync(sampleFile, "utf8")
+      expect(afterFix).toContain("value === void 0")
+      expect(afterFix).toContain("...rest")
+
+      const suggested = spawnSync(
+        oxlint,
+        ["--config", configFile, "--fix-suggestions", sampleFile],
+        { cwd: temporaryDir, encoding: "utf8" },
+      )
+      expect(suggested.status, `${suggested.stdout}${suggested.stderr}`).toBe(0)
+      expect(fs.readFileSync(sampleFile, "utf8")).toContain("rest = values.slice(1)")
+    } finally {
+      fs.rmSync(temporaryDir, { recursive: true, force: true })
+    }
+  })
+
   test("allows CommonJS require in cartridges when Oxlint enables its TypeScript rule", () => {
     const output = lintWithOxlint(
       'const Logger = require("dw/system/Logger")\nmodule.exports = Logger\n',
@@ -798,7 +841,10 @@ describe("✅ ES baseline wiring", () => {
   test.each([
     ["nullish coalescing", "const value = input ?? fallback", "no-nullish-coalescing-operators"],
     ["optional chaining", "const value = input?.value", "no-optional-chaining"],
-    ["spread syntax", "const values = [...input]", "no-spread-elements"],
+    ["array spread", "const values = [...input]", "no-spread-elements"],
+    ["call spread", "consume(...input)", "no-spread-elements"],
+    ["object spread", "const value = { ...input }", "no-rest-spread-properties"],
+    ["object rest", "const { first, ...rest } = input", "no-rest-spread-properties"],
     ["unsupported builtins", "const value = Promise.resolve(input)", "no-promise"],
   ])("✅ rejects %s through eslint-plugin-es-x in ESLint and Oxlint", async (_, code, rule) => {
     const messages = await lint(code)
@@ -807,6 +853,41 @@ describe("✅ ES baseline wiring", () => {
     expect(lintWithOxlint(code, "cartridges/app_sfra/cartridge/scripts/fixture.js")).toContain(
       `es-x(${rule})`,
     )
+  })
+
+  test.each([
+    ["array default", "const [first, second = 'default'] = input"],
+    ["object default", "const { first: renamed, second = 'default' } = input"],
+    ["parameter default", "function read({ first, second = 'default' }) {}"],
+    ["array rest", "const [first, ...rest] = input"],
+    ["nested default", "({ nested: [value = 1] } = input)"],
+    ["nested array rest", "function read({ nested: [first, ...rest] }) {}"],
+  ])("rejects unsupported %s in ESLint and Oxlint", async (_, code) => {
+    const messages = await lint(code)
+    expect(messages.some((message) => message.ruleId === "sfcc/no-unsupported-destructuring")).toBe(
+      true,
+    )
+    expect(lintWithOxlint(code)).toContain("sfcc(no-unsupported-destructuring)")
+  })
+
+  test.each([
+    "const [first, second] = input",
+    "const { first, second } = input",
+    "function read({ first, second }) { return first + second }",
+  ])("allows basic destructuring in ESLint and Oxlint: %s", async (code) => {
+    const messages = await lint(code)
+    expect(hasErrors(messages)).toBe(false)
+    expect(lintWithOxlint(code, undefined, undefined, 0)).not.toContain(
+      "sfcc(no-unsupported-destructuring)",
+    )
+  })
+
+  test("does not mistake function defaults or ordinary assignments for destructuring defaults", async () => {
+    const messages = await lint("function read(value = 1) { let item; item = value; return item }")
+    expect(messages.some((message) => message.ruleId === "sfcc/no-unsupported-destructuring")).toBe(
+      false,
+    )
+    expect(messages.some((message) => message.ruleId === "es-x/no-default-parameters")).toBe(true)
   })
 
   test("✅ applies older compatibility modes in Oxlint", () => {

@@ -18,9 +18,9 @@ Write modern JavaScript by default. A feature is restricted only when the [SFCC 
 
 | Area                       | Policy                                       | Examples                                                                                          |
 | -------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Verified modern JavaScript | Use it                                       | `const`/`let`, arrow functions, destructuring, template literals, generators, `for...of`          |
+| Verified modern JavaScript | Use it                                       | `const`/`let`, arrow functions, basic destructuring, template literals, generators, `for...of`    |
 | Standard library APIs      | Use APIs verified on supported SFCC versions | `Array.from`, `String.prototype.includes`, `Object.values`, `Number.isFinite`                     |
-| Known runtime gaps         | Report before the code reaches a sandbox     | classes, default parameters, spread syntax, nullish coalescing, `Promise`, dynamic `import()`     |
+| Known runtime gaps         | Report before the code reaches a sandbox     | classes, default parameters, destructuring defaults and rest, spread syntax, `Promise`            |
 | SFCC runtime contracts     | Prefer platform-compatible patterns          | CommonJS modules, valid cartridge paths, public Custom API exports, registered hook exports       |
 | Rhino-specific behavior    | Apply targeted compatibility rules           | safe `const` usage, loop declarations, repeated names in nested blocks                            |
 | Legacy or ambiguous syntax | Reject or migrate to standard JavaScript     | `.ds` files, E4X-like markup, Rhino import globals, `empty(...)`, Java-style `String.equals(...)` |
@@ -29,7 +29,7 @@ ES5 code remains valid, but it is the compatibility floor, not the target style.
 
 ::: details Verified modern syntax and APIs
 
-- **Language syntax:** `const` and `let`, arrow functions, destructuring, template literals, generator functions, exponentiation, and `for...of`
+- **Language syntax:** `const` and `let`, arrow functions, basic array and object destructuring, template literals, generator functions, exponentiation, and `for...of`
 - **Array:** `Array.from`, `Array.of`, `Array.prototype.find`, `Array.prototype.findIndex`, and `Array.prototype.includes`
 - **String:** `String.fromCodePoint` and the `includes`, `startsWith`, `endsWith`, `repeat`, `padStart`, `padEnd`, `trimStart`, and `trimEnd` prototype methods
 - **Object:** `Object.assign`, `Object.values`, `Object.entries`, and `Object.fromEntries`
@@ -39,6 +39,11 @@ ES5 code remains valid, but it is the compatibility floor, not the target style.
 The rule configuration and integration tests define the compatibility contract. Features outside this verified set may still be restricted when the sandbox cannot execute them reliably.
 
 :::
+
+In compatibility mode 22.7, basic array, object, and parameter destructuring work,
+but destructuring defaults and array or object rest fail. Spread in arrays, objects,
+and function calls also fails. The recommended config reports these forms in both
+ESLint and Oxlint and disables conflicting Unicorn fixes and suggestions.
 
 ## Choose the linting workflow
 
@@ -405,6 +410,7 @@ Oxlint runs the complete `eslint-plugin-es-x` baseline and every JavaScript rule
 | [sfcc/no-storefront-isml-rendering](rules/sfcc/no-storefront-isml-rendering.md)               | Disallows SFRA storefront response rendering while permitting non-storefront templates such as email and XML.                                                                                                | ⚪ `off`   | ➖ No           |
 | [sfcc/no-string-equals](rules/sfcc/no-string-equals.md)                                       | Disallows Java-style `String.equals(...)` calls in JavaScript files. Use strict equality (`===`) instead.                                                                                                    | 🔴 `error` | ➖ No           |
 | [sfcc/no-string-raw](rules/sfcc/no-string-raw.md)                                             | Disallows `String.raw` because affected SFCC Rhino versions can expose its result as an internal `ConsString` to Java-backed platform APIs.                                                                  | 🔴 `error` | 🛠️ Yes          |
+| [sfcc/no-unsupported-destructuring](rules/sfcc/no-unsupported-destructuring.md)               | Disallows destructuring defaults and array rest unsupported by the SFCC script runtime.                                                                                                                      | 🔴 `error` | 🛠️ Limited; 💡  |
 | [sfcc/no-template-rendering](rules/sfcc/no-template-rendering.md)                             | Disallows access to `dw/template/ISML` and `dw/util/Template` where all server-side template rendering is prohibited.                                                                                        | ⚪ `off`   | ➖ No           |
 | [sfcc/no-type-annotations](rules/sfcc/no-type-annotations.md)                                 | Disallows type annotation syntax in JavaScript files (e.g. `const x: string = ...`, `function y(): number {}`). Rhino/E4X may accept it, but it is invalid in standard JavaScript; use JSDoc typing instead. | 🔴 `error` | 🛠️ Yes          |
 | [sfcc/prefer-const](rules/sfcc/prefer-const.md)                                               | Requires `const` for `let` declarations that are never reassigned, excluding Rhino-sensitive nested/loop contexts.                                                                                           | 🔴 `error` | 🛠️ Yes          |
@@ -1116,6 +1122,8 @@ Use this section to decide whether a pattern is safe on SFCC, requires a targete
 | SFCC `empty(...)`                                   | Lint warning | Apply a behavior-preserving replacement or improve its JSDoc type; see [`sfcc/prefer-explicit-empty-check`](rules/sfcc/prefer-explicit-empty-check.md). |
 | Java-style `String.equals(...)`                     | Lint error   | Use strict equality; see [`sfcc/no-string-equals`](rules/sfcc/no-string-equals.md).                                                                     |
 | `String.raw`                                        | Lint error   | Use an escaped string literal; see [`sfcc/no-string-raw`](rules/sfcc/no-string-raw.md).                                                                 |
+| Destructuring defaults or array rest                | Lint error   | Rewrite without defaults or rest; see [`sfcc/no-unsupported-destructuring`](rules/sfcc/no-unsupported-destructuring.md).                                |
+| Object rest or array, object, or call spread        | Lint error   | Rewrite without rest or spread; enforced by `eslint-plugin-es-x`.                                                                                       |
 | `.ds` file                                          | Lint error   | Rename it to `.js`; see [`sfcc/no-ds-files`](rules/sfcc/no-ds-files.md).                                                                                |
 | `default xml namespace = "..."` or `for each (...)` | Parser error | Rewrite it before lint rules can run.                                                                                                                   |
 

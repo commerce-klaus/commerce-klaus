@@ -8,6 +8,7 @@ const sfcc: Linter.RulesRecord = {
   "sfcc/no-custom-api-additional-properties": "error",
   "sfcc/no-custom-api-response-methods": "error",
   "sfcc/no-type-annotations": "error",
+  "sfcc/no-unsupported-destructuring": "error",
   "sfcc/no-rhino-import-globals": "error",
   "sfcc/no-string-equals": "error",
   "sfcc/no-string-raw": "error",

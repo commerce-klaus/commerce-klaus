@@ -1,3 +1,4 @@
+import { ESLint } from "eslint"
 import unicorn from "eslint-plugin-unicorn"
 import { expect, test, describe } from "vite-plus/test"
 
@@ -53,6 +54,54 @@ function createGreeting(name) {
     const messages = await lint(code)
 
     expect(messages.some((message) => message.ruleId === ruleId)).toBe(false)
+  })
+
+  test("does not auto-fix Object.assign into unsupported object spread", async () => {
+    const code = "const result = {}; Object.assign(result, source); module.exports = result"
+    const unicornOnly = new ESLint({
+      overrideConfigFile: true,
+      overrideConfig: [unicornRecommended],
+      fix: true,
+    })
+    const [unicornResult] = await unicornOnly.lintText(code, { filePath: "fixture.js" })
+    expect(unicornResult?.output).toContain("...source")
+
+    const eslint = new ESLint({
+      overrideConfigFile: true,
+      overrideConfig: [unicornRecommended, ...sfccRecommended],
+      fix: true,
+    })
+    const [result] = await eslint.lintText(code, { filePath: "fixture.js" })
+    expect(result?.output ?? code).not.toContain("...source")
+  })
+
+  test("does not suggest destructuring defaults", async () => {
+    const code = "const { value } = { value: 1, ...options }; module.exports = value"
+    const baseline = await lintText([unicornRecommended], code, "fixture.js")
+    expect(
+      baseline.some((message) => message.ruleId === "unicorn/prefer-object-destructuring-defaults"),
+    ).toBe(true)
+    const messages = await lint(code)
+    expect(
+      messages.some((message) => message.ruleId === "unicorn/prefer-object-destructuring-defaults"),
+    ).toBe(false)
+  })
+
+  test.each([
+    [
+      "no-array-sort-for-min-max",
+      "const value = numbers.sort((a, b) => a - b)[0]; module.exports = value",
+    ],
+    [
+      "prefer-map-from-entries",
+      'const object = Object.fromEntries([["name", 1]]); const keys = Object.keys(object); module.exports = keys',
+    ],
+  ])("disables the incompatible opt-in Unicorn rule %s", async (rule, code) => {
+    const config = [unicornRecommended, { rules: { [`unicorn/${rule}`]: "error" as const } }]
+    const baseline = await lintText(config, code, "fixture.js")
+    expect(baseline.some((message) => message.ruleId === `unicorn/${rule}`)).toBe(true)
+    const messages = await lintText([...config, ...sfccRecommended], code, "fixture.js")
+    expect(messages.some((message) => message.ruleId === `unicorn/${rule}`)).toBe(false)
   })
 
   test("flags legacy underscore controller filename", async () => {

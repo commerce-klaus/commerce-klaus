@@ -23,6 +23,7 @@ import noStringEquals from "./no-string-equals.js"
 import noStringRaw from "./no-string-raw.js"
 import noTemplateRendering from "./no-template-rendering.js"
 import noTypeAnnotations from "./no-type-annotations.js"
+import noUnsupportedDestructuring from "./no-unsupported-destructuring.js"
 import preferConst from "./prefer-const.js"
 import preferExplicitEmptyCheck from "./prefer-explicit-empty-check.js"
 import preferGeneratedCustomApiTypes from "./prefer-generated-custom-api-types.js"
@@ -63,6 +64,7 @@ const sfcc = {
     "no-proprietary-module-syntax": noProprietaryModuleSyntax,
     "no-rhino-extensions": noRhinoExtensions,
     "no-type-annotations": noTypeAnnotations,
+    "no-unsupported-destructuring": noUnsupportedDestructuring,
     "no-rhino-import-globals": noRhinoImportGlobals,
     "no-service-framework": noServiceFramework,
     "no-sfra-server": noSfraServer,

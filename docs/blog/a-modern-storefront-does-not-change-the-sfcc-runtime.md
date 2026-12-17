@@ -54,7 +54,7 @@ That also makes existing SFCC expertise more useful. Experienced colleagues can 
 
 Starting fresh does not mean writing cartridge JavaScript as if it were still 2009.
 
-Commerce Klaus's [ESLint compatibility policy](/packages/eslint-config-sfcc/#modern-javascript-where-sfcc-supports-it) allows modern features supported by the platform, including `const`, `let`, arrow functions, destructuring, template literals, generators, and `for...of`. It reports known runtime gaps such as classes, default parameters, spread syntax, and `Promise`.
+Commerce Klaus's [ESLint compatibility policy](/packages/eslint-config-sfcc/#modern-javascript-where-sfcc-supports-it) allows modern features supported by the platform, including `const`, `let`, arrow functions, basic destructuring, template literals, generators, and `for...of`. It reports known runtime gaps such as classes, default parameters, destructuring defaults and rest, spread syntax, and `Promise`.
 
 The distinction matters: syntax support and standard-library availability are separate questions. TypeScript accepting an expression does not establish that the SFCC script runtime can execute it. A passing test in Node.js does not establish that a builtin exists on SFCC.
 

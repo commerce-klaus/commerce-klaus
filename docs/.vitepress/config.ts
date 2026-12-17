@@ -224,6 +224,10 @@ export default defineConfig({
                   link: "/packages/eslint-config-sfcc/rules/sfcc/no-type-annotations",
                 },
                 {
+                  text: "no-unsupported-destructuring",
+                  link: "/packages/eslint-config-sfcc/rules/sfcc/no-unsupported-destructuring",
+                },
+                {
                   text: "prefer-native-collections",
                   link: "/packages/eslint-config-sfcc/rules/sfcc/prefer-native-collections",
                 },

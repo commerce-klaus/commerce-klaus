@@ -58,7 +58,7 @@ A useful SFCC configuration answers runtime questions:
 
 Many findings are mechanical and safely autofixable. That makes lint-driven modernization suitable for an established codebase: CI can enforce a baseline, developers can repair violations in small changes, and the repository improves continuously rather than waiting for a single large migration.
 
-The goal is not to force old code into ES5 forever. Modern JavaScript should be used where SFCC supports it. Commerce Klaus treats features such as `const`, `let`, destructuring, template literals, `for...of`, and generators as part of the verified baseline while reporting known runtime gaps.
+The goal is not to force old code into ES5 forever. Modern JavaScript should be used where SFCC supports it. Commerce Klaus treats features such as `const`, `let`, basic destructuring, template literals, `for...of`, and generators as part of the verified baseline while reporting known runtime gaps, including destructuring defaults and rest.
 
 ### Combine broad JavaScript guidance with SFCC knowledge
 
