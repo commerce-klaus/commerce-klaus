@@ -19,6 +19,12 @@ export default defineConfig({
   },
   fmt: {
     semi: false,
+    overrides: [
+      {
+        files: ["cartridges/test_rhino_compat/cartridge/**/*.js"],
+        options: { trailingComma: "es5" },
+      },
+    ],
     sortImports: {
       groups: [
         "type-import",
@@ -49,14 +55,46 @@ export default defineConfig({
         ]
       : [],
     options: { typeAware: true, typeCheck: true },
-    overrides: hasSfccOxlintPlugins
-      ? [
-          {
-            files: ["examples/oxlint-eslint-sfcc/cartridges/**"],
-            rules: sfccOxlint!.lint.overrides[0]!.rules,
-          },
-        ]
-      : [],
+    overrides: [
+      {
+        files: ["cartridges/test_rhino_compat/cartridge/scripts/tests/**"],
+        rules: { "no-var": "error" },
+      },
+      {
+        files: ["cartridges/test_rhino_compat/cartridge/scripts/tests/asyncAwaitSyntax.js"],
+        rules: { "unicorn/no-unnecessary-await": "off", "typescript/await-thenable": "off" },
+      },
+      {
+        files: ["cartridges/test_rhino_compat/cartridge/scripts/tests/nullishCoalescing.js"],
+        rules: { "no-constant-binary-expression": "off" },
+      },
+      {
+        files: ["cartridges/test_rhino_compat/cartridge/scripts/tests/builtins.js"],
+        rules: { "typescript/require-array-sort-compare": "off" },
+      },
+      ...(hasSfccOxlintPlugins
+        ? [
+            {
+              files: ["examples/oxlint-eslint-sfcc/cartridges/**"],
+              rules: sfccOxlint!.lint.overrides[0]!.rules,
+            },
+            {
+              files: [
+                "cartridges/test_rhino_compat/cartridge/controllers/**",
+                "cartridges/test_rhino_compat/cartridge/scripts/registry.js",
+              ],
+              rules: sfccOxlint!.lint.overrides[0]!.rules,
+            },
+            {
+              files: ["cartridges/test_rhino_compat/cartridge/scripts/tests/**"],
+              rules: {
+                "sfcc/prefer-const": "error" as const,
+                "es-x/no-trailing-function-commas": "error" as const,
+              },
+            },
+          ]
+        : []),
+    ],
   },
   run: {
     cache: true,

@@ -1,0 +1,1497 @@
+{
+  "compatibilityMode": 2207,
+  "summary": {
+    "total": 177,
+    "passed": 77,
+    "failed": 89,
+    "unavailable": 11,
+    "unverified": 0
+  },
+  "results": [
+    {
+      "name": "Array spread",
+      "category": "syntax",
+      "edition": 2015,
+      "status": "failed",
+      "passed": false,
+      "error": "InternalError: syntax error (test_rhino_compat/cartridge/scripts/tests/arraySpread.js#5)"
+    },
+    {
+      "name": "Object spread",
+      "category": "syntax",
+      "edition": 2018,
+      "status": "failed",
+      "passed": false,
+      "error": "InternalError: invalid property id (test_rhino_compat/cartridge/scripts/tests/objectSpread.js#5)"
+    },
+    {
+      "name": "Function call spread",
+      "category": "syntax",
+      "edition": 2015,
+      "status": "failed",
+      "passed": false,
+      "error": "InternalError: syntax error (test_rhino_compat/cartridge/scripts/tests/callSpread.js#8)"
+    },
+    {
+      "name": "Array destructuring with default",
+      "category": "syntax",
+      "edition": 2015,
+      "status": "failed",
+      "passed": false,
+      "error": "InternalError: Default values in destructuring declarations are not supported (test_rhino_compat/cartridge/scripts/tests/arrayDestructuring.js#4)"
+    },
+    {
+      "name": "Object destructuring with rename and default",
+      "category": "syntax",
+      "edition": 2015,
+      "status": "failed",
+      "passed": false,
+      "error": "InternalError: syntax error (test_rhino_compat/cartridge/scripts/tests/objectDestructuring.js#4)"
+    },
+    {
+      "name": "Parameter destructuring with default",
+      "category": "syntax",
+      "edition": 2015,
+      "status": "failed",
+      "passed": false,
+      "error": "InternalError: syntax error (test_rhino_compat/cartridge/scripts/tests/parameterDestructuring.js#4)"
+    },
+    {
+      "name": "Array rest destructuring",
+      "category": "syntax",
+      "edition": 2015,
+      "status": "failed",
+      "passed": false,
+      "error": "InternalError: syntax error (test_rhino_compat/cartridge/scripts/tests/arrayRest.js#4)"
+    },
+    {
+      "name": "Object rest destructuring",
+      "category": "syntax",
+      "edition": 2018,
+      "status": "failed",
+      "passed": false,
+      "error": "InternalError: invalid property id (test_rhino_compat/cartridge/scripts/tests/objectRest.js#4)"
+    },
+    {
+      "name": "Array destructuring",
+      "category": "syntax",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": "a,b",
+      "expected": "a,b"
+    },
+    {
+      "name": "Object destructuring",
+      "category": "syntax",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": "a,b",
+      "expected": "a,b"
+    },
+    {
+      "name": "Parameter destructuring",
+      "category": "syntax",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": "a,b",
+      "expected": "a,b"
+    },
+    {
+      "name": "Object destructuring with rename",
+      "category": "syntax",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": "a",
+      "expected": "a"
+    },
+    {
+      "name": "Nested object destructuring",
+      "category": "syntax",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": 2,
+      "expected": 2
+    },
+    {
+      "name": "Destructuring assignment",
+      "category": "syntax",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": 3,
+      "expected": 3
+    },
+    {
+      "name": "let and const block scoping",
+      "category": "syntax",
+      "edition": 2015,
+      "status": "failed",
+      "passed": false,
+      "error": "InternalError: TypeError: redeclaration of variable value. (test_rhino_compat/cartridge/scripts/tests/letConst.js#4)"
+    },
+    {
+      "name": "let declaration",
+      "category": "syntax",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": 2,
+      "expected": 2
+    },
+    {
+      "name": "const declaration",
+      "category": "syntax",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": 2,
+      "expected": 2
+    },
+    {
+      "name": "Arrow functions",
+      "category": "syntax",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": 4,
+      "expected": 4
+    },
+    {
+      "name": "Arrow function lexical this",
+      "category": "syntax",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": 2,
+      "expected": 2
+    },
+    {
+      "name": "Template literals",
+      "category": "syntax",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": "hello world",
+      "expected": "hello world"
+    },
+    {
+      "name": "Tagged template literals",
+      "category": "syntax",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": "a2b",
+      "expected": "a2b"
+    },
+    {
+      "name": "Binary and octal literals",
+      "category": "syntax",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": 10,
+      "expected": 10
+    },
+    {
+      "name": "Unicode code point escapes",
+      "category": "syntax",
+      "edition": 2015,
+      "status": "failed",
+      "passed": false,
+      "actual": false,
+      "expected": true
+    },
+    {
+      "name": "Default parameters",
+      "category": "syntax",
+      "edition": 2015,
+      "status": "failed",
+      "passed": false,
+      "error": "InternalError: missing ) after formal parameters (test_rhino_compat/cartridge/scripts/tests/defaultParameters.js#3)"
+    },
+    {
+      "name": "Rest parameters",
+      "category": "syntax",
+      "edition": 2015,
+      "status": "failed",
+      "passed": false,
+      "error": "InternalError: missing formal parameter (test_rhino_compat/cartridge/scripts/tests/restParameters.js#3)"
+    },
+    {
+      "name": "Object shorthand and computed properties",
+      "category": "syntax",
+      "edition": 2015,
+      "status": "failed",
+      "passed": false,
+      "error": "InternalError: invalid property id (test_rhino_compat/cartridge/scripts/tests/objectProperties.js#5)"
+    },
+    {
+      "name": "Object property shorthand",
+      "category": "syntax",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": 2,
+      "expected": 2
+    },
+    {
+      "name": "Object method shorthand",
+      "category": "syntax",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": 2,
+      "expected": 2
+    },
+    {
+      "name": "Computed property names",
+      "category": "syntax",
+      "edition": 2015,
+      "status": "failed",
+      "passed": false,
+      "error": "InternalError: invalid property id (test_rhino_compat/cartridge/scripts/tests/computedProperty.js#4)"
+    },
+    {
+      "name": "Class declaration",
+      "category": "syntax",
+      "edition": 2015,
+      "status": "failed",
+      "passed": false,
+      "error": "InternalError: identifier is a reserved word: class (test_rhino_compat/cartridge/scripts/tests/classBasic.js#3)"
+    },
+    {
+      "name": "Classes and inheritance",
+      "category": "syntax",
+      "edition": 2015,
+      "status": "failed",
+      "passed": false,
+      "error": "InternalError: identifier is a reserved word: class (test_rhino_compat/cartridge/scripts/tests/classes.js#3)"
+    },
+    {
+      "name": "new.target",
+      "category": "syntax",
+      "edition": 2015,
+      "status": "failed",
+      "passed": false,
+      "error": "InternalError: syntax error (test_rhino_compat/cartridge/scripts/tests/newTarget.js#3)"
+    },
+    {
+      "name": "for...of",
+      "category": "syntax",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": 6,
+      "expected": 6
+    },
+    {
+      "name": "Generators",
+      "category": "syntax",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": 3,
+      "expected": 3
+    },
+    {
+      "name": "Exponentiation operator",
+      "category": "syntax",
+      "edition": 2016,
+      "status": "passed",
+      "passed": true,
+      "actual": 8,
+      "expected": 8
+    },
+    {
+      "name": "Exponentiation assignment",
+      "category": "syntax",
+      "edition": 2016,
+      "status": "passed",
+      "passed": true,
+      "actual": 8,
+      "expected": 8
+    },
+    {
+      "name": "Async functions (promise returned)",
+      "category": "syntax",
+      "edition": 2017,
+      "status": "failed",
+      "passed": false,
+      "error": "InternalError: missing ; before statement (test_rhino_compat/cartridge/scripts/tests/asyncFunction.js#3)"
+    },
+    {
+      "name": "Async/await syntax (not executed)",
+      "category": "syntax",
+      "edition": 2017,
+      "status": "failed",
+      "passed": false,
+      "error": "InternalError: missing ; before statement (test_rhino_compat/cartridge/scripts/tests/asyncAwaitSyntax.js#3)"
+    },
+    {
+      "name": "Async generator syntax (not executed)",
+      "category": "syntax",
+      "edition": 2018,
+      "status": "failed",
+      "passed": false,
+      "error": "InternalError: missing ; before statement (test_rhino_compat/cartridge/scripts/tests/asyncGeneratorSyntax.js#3)"
+    },
+    {
+      "name": "for await...of syntax (not executed)",
+      "category": "syntax",
+      "edition": 2018,
+      "status": "failed",
+      "passed": false,
+      "error": "InternalError: missing ; before statement (test_rhino_compat/cartridge/scripts/tests/forAwaitSyntax.js#3)"
+    },
+    {
+      "name": "Optional catch binding",
+      "category": "syntax",
+      "edition": 2019,
+      "status": "failed",
+      "passed": false,
+      "error": "InternalError: missing ( before catch-block condition (test_rhino_compat/cartridge/scripts/tests/optionalCatch.js#4)"
+    },
+    {
+      "name": "Optional chaining",
+      "category": "syntax",
+      "edition": 2020,
+      "status": "failed",
+      "passed": false,
+      "error": "InternalError: syntax error (test_rhino_compat/cartridge/scripts/tests/optionalChaining.js#4)"
+    },
+    {
+      "name": "Optional function call",
+      "category": "syntax",
+      "edition": 2020,
+      "status": "failed",
+      "passed": false,
+      "error": "InternalError: syntax error (test_rhino_compat/cartridge/scripts/tests/optionalCall.js#4)"
+    },
+    {
+      "name": "Nullish coalescing",
+      "category": "syntax",
+      "edition": 2020,
+      "status": "failed",
+      "passed": false,
+      "error": "InternalError: syntax error (test_rhino_compat/cartridge/scripts/tests/nullishCoalescing.js#3)"
+    },
+    {
+      "name": "BigInt literals",
+      "category": "syntax",
+      "edition": 2020,
+      "status": "passed",
+      "passed": true,
+      "actual": "9007199254740994",
+      "expected": "9007199254740994"
+    },
+    {
+      "name": "Logical assignment",
+      "category": "syntax",
+      "edition": 2021,
+      "status": "failed",
+      "passed": false,
+      "error": "InternalError: syntax error (test_rhino_compat/cartridge/scripts/tests/logicalAssignment.js#4)"
+    },
+    {
+      "name": "Logical OR assignment",
+      "category": "syntax",
+      "edition": 2021,
+      "status": "failed",
+      "passed": false,
+      "error": "InternalError: syntax error (test_rhino_compat/cartridge/scripts/tests/orAssignment.js#4)"
+    },
+    {
+      "name": "Logical AND assignment",
+      "category": "syntax",
+      "edition": 2021,
+      "status": "failed",
+      "passed": false,
+      "error": "InternalError: syntax error (test_rhino_compat/cartridge/scripts/tests/andAssignment.js#4)"
+    },
+    {
+      "name": "Nullish assignment",
+      "category": "syntax",
+      "edition": 2021,
+      "status": "failed",
+      "passed": false,
+      "error": "InternalError: syntax error (test_rhino_compat/cartridge/scripts/tests/nullishAssignment.js#4)"
+    },
+    {
+      "name": "Numeric separators",
+      "category": "syntax",
+      "edition": 2021,
+      "status": "passed",
+      "passed": true,
+      "actual": 1002,
+      "expected": 1002
+    },
+    {
+      "name": "Class fields and private fields",
+      "category": "syntax",
+      "edition": 2022,
+      "status": "failed",
+      "passed": false,
+      "error": "InternalError: identifier is a reserved word: class (test_rhino_compat/cartridge/scripts/tests/classFields.js#3)"
+    },
+    {
+      "name": "Object.assign",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": 2,
+      "expected": 2
+    },
+    {
+      "name": "Object.keys",
+      "category": "builtin",
+      "edition": 2009,
+      "status": "passed",
+      "passed": true,
+      "actual": "a",
+      "expected": "a"
+    },
+    {
+      "name": "Object.create",
+      "category": "builtin",
+      "edition": 2009,
+      "status": "passed",
+      "passed": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "name": "Object.freeze",
+      "category": "builtin",
+      "edition": 2009,
+      "status": "passed",
+      "passed": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "Object.defineProperty",
+      "category": "builtin",
+      "edition": 2009,
+      "status": "passed",
+      "passed": true,
+      "actual": "1:a",
+      "expected": "1:a"
+    },
+    {
+      "name": "Object.is",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "Object.entries",
+      "category": "builtin",
+      "edition": 2017,
+      "status": "passed",
+      "passed": true,
+      "actual": "a:1",
+      "expected": "a:1"
+    },
+    {
+      "name": "Object.values",
+      "category": "builtin",
+      "edition": 2017,
+      "status": "passed",
+      "passed": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "name": "Object.getOwnPropertyDescriptors",
+      "category": "builtin",
+      "edition": 2017,
+      "status": "failed",
+      "passed": false,
+      "error": "TypeError: Cannot find function getOwnPropertyDescriptors in object function Object() { [native code for Object.Object, arity=1] }\n."
+    },
+    {
+      "name": "Object.fromEntries",
+      "category": "builtin",
+      "edition": 2019,
+      "status": "passed",
+      "passed": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "name": "Object.hasOwn",
+      "category": "builtin",
+      "edition": 2022,
+      "status": "failed",
+      "passed": false,
+      "error": "TypeError: Cannot find function hasOwn in object function Object() { [native code for Object.Object, arity=1] }\n."
+    },
+    {
+      "name": "Array.from",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": "a,b,c",
+      "expected": "a,b,c"
+    },
+    {
+      "name": "Array.of",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": "2,3",
+      "expected": "2,3"
+    },
+    {
+      "name": "Array.isArray",
+      "category": "builtin",
+      "edition": 2009,
+      "status": "passed",
+      "passed": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "Array.map",
+      "category": "builtin",
+      "edition": 2009,
+      "status": "passed",
+      "passed": true,
+      "actual": "2,4",
+      "expected": "2,4"
+    },
+    {
+      "name": "Array.filter",
+      "category": "builtin",
+      "edition": 2009,
+      "status": "passed",
+      "passed": true,
+      "actual": "2,3",
+      "expected": "2,3"
+    },
+    {
+      "name": "Array.reduce",
+      "category": "builtin",
+      "edition": 2009,
+      "status": "passed",
+      "passed": true,
+      "actual": 6,
+      "expected": 6
+    },
+    {
+      "name": "Array.every",
+      "category": "builtin",
+      "edition": 2009,
+      "status": "passed",
+      "passed": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "Array.some",
+      "category": "builtin",
+      "edition": 2009,
+      "status": "passed",
+      "passed": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "Array.fill",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": "1,0,0",
+      "expected": "1,0,0"
+    },
+    {
+      "name": "Array.copyWithin",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": "1,1,2",
+      "expected": "1,1,2"
+    },
+    {
+      "name": "Array.find",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": 2,
+      "expected": 2
+    },
+    {
+      "name": "Array.findIndex",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "name": "Array.includes",
+      "category": "builtin",
+      "edition": 2016,
+      "status": "passed",
+      "passed": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "Array.flat",
+      "category": "builtin",
+      "edition": 2019,
+      "status": "failed",
+      "passed": false,
+      "error": "TypeError: Cannot find function flat in object 1,2,3."
+    },
+    {
+      "name": "Array.flatMap",
+      "category": "builtin",
+      "edition": 2019,
+      "status": "failed",
+      "passed": false,
+      "error": "TypeError: Cannot find function flatMap in object 1,2."
+    },
+    {
+      "name": "Array.at",
+      "category": "builtin",
+      "edition": 2022,
+      "status": "failed",
+      "passed": false,
+      "error": "TypeError: Cannot find function at in object 1,2."
+    },
+    {
+      "name": "Array.findLast",
+      "category": "builtin",
+      "edition": 2023,
+      "status": "failed",
+      "passed": false,
+      "error": "TypeError: Cannot find function findLast in object 1,2,3."
+    },
+    {
+      "name": "Array.findLastIndex",
+      "category": "builtin",
+      "edition": 2023,
+      "status": "failed",
+      "passed": false,
+      "error": "TypeError: Cannot find function findLastIndex in object 1,2,3."
+    },
+    {
+      "name": "Array.toSorted",
+      "category": "builtin",
+      "edition": 2023,
+      "status": "failed",
+      "passed": false,
+      "error": "TypeError: Cannot find function toSorted in object 2,1."
+    },
+    {
+      "name": "Array.toReversed",
+      "category": "builtin",
+      "edition": 2023,
+      "status": "failed",
+      "passed": false,
+      "error": "TypeError: Cannot find function toReversed in object 1,2."
+    },
+    {
+      "name": "Array.toSpliced",
+      "category": "builtin",
+      "edition": 2023,
+      "status": "failed",
+      "passed": false,
+      "error": "TypeError: Cannot find function toSpliced in object 1,2,3."
+    },
+    {
+      "name": "Array.with",
+      "category": "builtin",
+      "edition": 2023,
+      "status": "failed",
+      "passed": false,
+      "error": "TypeError: Cannot find function with in object 1,2."
+    },
+    {
+      "name": "Array.fromAsync (availability)",
+      "category": "builtin",
+      "edition": 2026,
+      "status": "failed",
+      "passed": false,
+      "actual": "undefined",
+      "expected": "function"
+    },
+    {
+      "name": "String.includes",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "String.startsWith",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "String.endsWith",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "String.repeat",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": "abab",
+      "expected": "abab"
+    },
+    {
+      "name": "String.codePointAt",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": 128512,
+      "expected": 128512
+    },
+    {
+      "name": "String.fromCodePoint",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": "😀",
+      "expected": "😀"
+    },
+    {
+      "name": "String.raw",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": "a\\n2b",
+      "expected": "a\\n2b"
+    },
+    {
+      "name": "String.padStart",
+      "category": "builtin",
+      "edition": 2017,
+      "status": "passed",
+      "passed": true,
+      "actual": "00a",
+      "expected": "00a"
+    },
+    {
+      "name": "String.padEnd",
+      "category": "builtin",
+      "edition": 2017,
+      "status": "passed",
+      "passed": true,
+      "actual": "a00",
+      "expected": "a00"
+    },
+    {
+      "name": "String.trimStart",
+      "category": "builtin",
+      "edition": 2019,
+      "status": "passed",
+      "passed": true,
+      "actual": "a ",
+      "expected": "a "
+    },
+    {
+      "name": "String.trimEnd",
+      "category": "builtin",
+      "edition": 2019,
+      "status": "passed",
+      "passed": true,
+      "actual": " a",
+      "expected": " a"
+    },
+    {
+      "name": "String.replaceAll",
+      "category": "builtin",
+      "edition": 2021,
+      "status": "failed",
+      "passed": false,
+      "error": "TypeError: Cannot find function replaceAll in object a-a."
+    },
+    {
+      "name": "String.matchAll",
+      "category": "builtin",
+      "edition": 2020,
+      "status": "failed",
+      "passed": false,
+      "error": "TypeError: Cannot find function matchAll in object a1a2."
+    },
+    {
+      "name": "String.at",
+      "category": "builtin",
+      "edition": 2022,
+      "status": "failed",
+      "passed": false,
+      "error": "TypeError: Cannot find function at in object abc."
+    },
+    {
+      "name": "String.isWellFormed",
+      "category": "builtin",
+      "edition": 2024,
+      "status": "failed",
+      "passed": false,
+      "error": "TypeError: Cannot find function isWellFormed in object ?."
+    },
+    {
+      "name": "String.toWellFormed",
+      "category": "builtin",
+      "edition": 2024,
+      "status": "failed",
+      "passed": false,
+      "error": "TypeError: Cannot find function toWellFormed in object ?."
+    },
+    {
+      "name": "Number.isFinite",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "Number.isNaN",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "Number.isInteger",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "Number.isSafeInteger",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "Math.trunc",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": -1,
+      "expected": -1
+    },
+    {
+      "name": "Math.sign",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": -1,
+      "expected": -1
+    },
+    {
+      "name": "Math.hypot",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": 5,
+      "expected": 5
+    },
+    {
+      "name": "Math.clz32",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": 31,
+      "expected": 31
+    },
+    {
+      "name": "Math.imul",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": -5,
+      "expected": -5
+    },
+    {
+      "name": "Math.fround",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": 1.5,
+      "expected": 1.5
+    },
+    {
+      "name": "Math.cbrt",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": 2,
+      "expected": 2
+    },
+    {
+      "name": "Math.sumPrecise",
+      "category": "builtin",
+      "edition": 2026,
+      "status": "failed",
+      "passed": false,
+      "error": "TypeError: Cannot find function sumPrecise in object [object Math]."
+    },
+    {
+      "name": "Map",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": "1:1",
+      "expected": "1:1"
+    },
+    {
+      "name": "Set",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": "true:1",
+      "expected": "true:1"
+    },
+    {
+      "name": "WeakMap",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "name": "WeakSet",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "Symbol",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": "symbol",
+      "expected": "symbol"
+    },
+    {
+      "name": "Symbol.for and keyFor",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": "test",
+      "expected": "test"
+    },
+    {
+      "name": "Map insertion order",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": "b",
+      "expected": "b"
+    },
+    {
+      "name": "Map.getOrInsert",
+      "category": "builtin",
+      "edition": 2026,
+      "status": "failed",
+      "passed": false,
+      "error": "TypeError: Cannot find function getOrInsert in object [object Map]."
+    },
+    {
+      "name": "Map.getOrInsertComputed",
+      "category": "builtin",
+      "edition": 2026,
+      "status": "failed",
+      "passed": false,
+      "error": "TypeError: Cannot find function getOrInsertComputed in object [object Map]."
+    },
+    {
+      "name": "WeakMap.getOrInsert",
+      "category": "builtin",
+      "edition": 2026,
+      "status": "failed",
+      "passed": false,
+      "error": "TypeError: Cannot find function getOrInsert in object [object WeakMap]."
+    },
+    {
+      "name": "Promise.resolve (thenable returned)",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "failed",
+      "passed": false,
+      "error": "ReferenceError: \"Promise\" is not defined."
+    },
+    {
+      "name": "Promise constructor executor",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "failed",
+      "passed": false,
+      "error": "ReferenceError: \"Promise\" is not defined."
+    },
+    {
+      "name": "Promise.resolve identity",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "failed",
+      "passed": false,
+      "error": "ReferenceError: \"Promise\" is not defined."
+    },
+    {
+      "name": "Proxy",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "failed",
+      "passed": false,
+      "error": "ReferenceError: \"Proxy\" is not defined."
+    },
+    {
+      "name": "Reflect.get",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "failed",
+      "passed": false,
+      "error": "ReferenceError: \"Reflect\" is not defined."
+    },
+    {
+      "name": "JSON.parse and stringify",
+      "category": "builtin",
+      "edition": 2009,
+      "status": "passed",
+      "passed": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "name": "JSON.parse source context",
+      "category": "builtin",
+      "edition": 2026,
+      "status": "failed",
+      "passed": false,
+      "actual": "undefined",
+      "expected": "123"
+    },
+    {
+      "name": "JSON.rawJSON and isRawJSON",
+      "category": "builtin",
+      "edition": 2026,
+      "status": "failed",
+      "passed": false,
+      "error": "TypeError: Cannot find function rawJSON in object [object JSON]."
+    },
+    {
+      "name": "BigInt",
+      "category": "builtin",
+      "edition": 2020,
+      "status": "passed",
+      "passed": true,
+      "actual": "9007199254740993",
+      "expected": "9007199254740993"
+    },
+    {
+      "name": "ArrayBuffer and DataView",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": "1:2",
+      "expected": "1:2"
+    },
+    {
+      "name": "Uint8Array",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "passed",
+      "passed": true,
+      "actual": "1:2",
+      "expected": "1:2"
+    },
+    {
+      "name": "Uint8Array.fromBase64",
+      "category": "builtin",
+      "edition": 2026,
+      "status": "failed",
+      "passed": false,
+      "error": "TypeError: Cannot find function fromBase64 in object function Uint8Array() { [native code for Uint8Array.Uint8Array, arity=3] }\n."
+    },
+    {
+      "name": "Uint8Array.toBase64",
+      "category": "builtin",
+      "edition": 2026,
+      "status": "failed",
+      "passed": false,
+      "error": "TypeError: Cannot find function toBase64 in object 1,2."
+    },
+    {
+      "name": "Uint8Array.setFromBase64",
+      "category": "builtin",
+      "edition": 2026,
+      "status": "failed",
+      "passed": false,
+      "error": "TypeError: Cannot find function setFromBase64 in object 0,0."
+    },
+    {
+      "name": "Uint8Array.fromHex",
+      "category": "builtin",
+      "edition": 2026,
+      "status": "failed",
+      "passed": false,
+      "error": "TypeError: Cannot find function fromHex in object function Uint8Array() { [native code for Uint8Array.Uint8Array, arity=3] }\n."
+    },
+    {
+      "name": "Uint8Array.toHex",
+      "category": "builtin",
+      "edition": 2026,
+      "status": "failed",
+      "passed": false,
+      "error": "TypeError: Cannot find function toHex in object 1,2."
+    },
+    {
+      "name": "Uint8Array.setFromHex",
+      "category": "builtin",
+      "edition": 2026,
+      "status": "failed",
+      "passed": false,
+      "error": "TypeError: Cannot find function setFromHex in object 0,0."
+    },
+    {
+      "name": "BigInt64Array",
+      "category": "builtin",
+      "edition": 2020,
+      "status": "failed",
+      "passed": false,
+      "error": "ReferenceError: \"BigInt64Array\" is not defined."
+    },
+    {
+      "name": "globalThis",
+      "category": "builtin",
+      "edition": 2020,
+      "status": "passed",
+      "passed": true,
+      "actual": "function",
+      "expected": "function"
+    },
+    {
+      "name": "Promise.allSettled (availability)",
+      "category": "builtin",
+      "edition": 2020,
+      "status": "failed",
+      "passed": false,
+      "error": "ReferenceError: \"Promise\" is not defined."
+    },
+    {
+      "name": "Promise.any (availability)",
+      "category": "builtin",
+      "edition": 2021,
+      "status": "failed",
+      "passed": false,
+      "error": "ReferenceError: \"Promise\" is not defined."
+    },
+    {
+      "name": "Promise.withResolvers (availability)",
+      "category": "builtin",
+      "edition": 2024,
+      "status": "failed",
+      "passed": false,
+      "error": "ReferenceError: \"Promise\" is not defined."
+    },
+    {
+      "name": "Promise.try (availability)",
+      "category": "builtin",
+      "edition": 2025,
+      "status": "failed",
+      "passed": false,
+      "error": "ReferenceError: \"Promise\" is not defined."
+    },
+    {
+      "name": "AggregateError",
+      "category": "builtin",
+      "edition": 2021,
+      "status": "failed",
+      "passed": false,
+      "error": "ReferenceError: \"AggregateError\" is not defined."
+    },
+    {
+      "name": "Error.isError",
+      "category": "builtin",
+      "edition": 2026,
+      "status": "failed",
+      "passed": false,
+      "error": "TypeError: Cannot find function isError in object function Error() { [native code for Error.Error, arity=1] }\n."
+    },
+    {
+      "name": "Object.groupBy",
+      "category": "builtin",
+      "edition": 2024,
+      "status": "failed",
+      "passed": false,
+      "error": "TypeError: Cannot find function groupBy in object function Object() { [native code for Object.Object, arity=1] }\n."
+    },
+    {
+      "name": "Map.groupBy",
+      "category": "builtin",
+      "edition": 2024,
+      "status": "failed",
+      "passed": false,
+      "error": "TypeError: Cannot find function groupBy in object function Map() { [native code for Map.Map, arity=0] }\n."
+    },
+    {
+      "name": "Set.union",
+      "category": "builtin",
+      "edition": 2025,
+      "status": "failed",
+      "passed": false,
+      "error": "TypeError: Cannot find function union in object [object Set]."
+    },
+    {
+      "name": "Set.intersection",
+      "category": "builtin",
+      "edition": 2025,
+      "status": "failed",
+      "passed": false,
+      "error": "TypeError: Cannot find function intersection in object [object Set]."
+    },
+    {
+      "name": "Set.difference",
+      "category": "builtin",
+      "edition": 2025,
+      "status": "failed",
+      "passed": false,
+      "error": "TypeError: Cannot find function difference in object [object Set]."
+    },
+    {
+      "name": "Iterator helpers: map and toArray",
+      "category": "builtin",
+      "edition": 2025,
+      "status": "failed",
+      "passed": false,
+      "error": "TypeError: Cannot find function from in object function Iterator() { [native code for Iterator.Iterator, arity=2] }\n."
+    },
+    {
+      "name": "Iterator helpers: filter and take",
+      "category": "builtin",
+      "edition": 2025,
+      "status": "failed",
+      "passed": false,
+      "error": "TypeError: Cannot find function from in object function Iterator() { [native code for Iterator.Iterator, arity=2] }\n."
+    },
+    {
+      "name": "Iterator.concat",
+      "category": "builtin",
+      "edition": 2026,
+      "status": "failed",
+      "passed": false,
+      "error": "TypeError: Cannot find function concat in object function Iterator() { [native code for Iterator.Iterator, arity=2] }\n."
+    },
+    {
+      "name": "RegExp named groups",
+      "category": "builtin",
+      "edition": 2018,
+      "status": "failed",
+      "passed": false,
+      "error": "SyntaxError: Invalid quantifier ?"
+    },
+    {
+      "name": "RegExp lookbehind",
+      "category": "builtin",
+      "edition": 2018,
+      "status": "failed",
+      "passed": false,
+      "error": "SyntaxError: Invalid quantifier ?"
+    },
+    {
+      "name": "RegExp dotAll",
+      "category": "builtin",
+      "edition": 2018,
+      "status": "failed",
+      "passed": false,
+      "error": "SyntaxError: invalid flag after regular expression"
+    },
+    {
+      "name": "RegExp sticky flag",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "failed",
+      "passed": false,
+      "error": "SyntaxError: invalid flag after regular expression"
+    },
+    {
+      "name": "RegExp Unicode flag",
+      "category": "builtin",
+      "edition": 2015,
+      "status": "failed",
+      "passed": false,
+      "error": "SyntaxError: invalid flag after regular expression"
+    },
+    {
+      "name": "RegExp match indices",
+      "category": "builtin",
+      "edition": 2022,
+      "status": "failed",
+      "passed": false,
+      "error": "SyntaxError: invalid flag after regular expression"
+    },
+    {
+      "name": "RegExp Unicode property escapes",
+      "category": "builtin",
+      "edition": 2018,
+      "status": "failed",
+      "passed": false,
+      "error": "SyntaxError: invalid flag after regular expression"
+    },
+    {
+      "name": "RegExp.escape",
+      "category": "builtin",
+      "edition": 2025,
+      "status": "failed",
+      "passed": false,
+      "error": "TypeError: Cannot find function escape in object function RegExp() {\n\t[native code, arity=2]\n}\n."
+    },
+    {
+      "name": "Intl.NumberFormat",
+      "category": "builtin",
+      "edition": 2012,
+      "status": "failed",
+      "passed": false,
+      "error": "ReferenceError: \"Intl\" is not defined."
+    },
+    {
+      "name": "Intl.DateTimeFormat",
+      "category": "builtin",
+      "edition": 2012,
+      "status": "failed",
+      "passed": false,
+      "error": "ReferenceError: \"Intl\" is not defined."
+    },
+    {
+      "name": "Promise fulfillment and then callbacks",
+      "category": "async",
+      "edition": 2015,
+      "status": "unavailable",
+      "reason": "Promise is not available"
+    },
+    {
+      "name": "Promise rejection and catch callbacks",
+      "category": "async",
+      "edition": 2015,
+      "status": "unavailable",
+      "reason": "Promise is not available"
+    },
+    {
+      "name": "Promise chaining",
+      "category": "async",
+      "edition": 2015,
+      "status": "unavailable",
+      "reason": "Promise is not available"
+    },
+    {
+      "name": "Promise.finally callback",
+      "category": "async",
+      "edition": 2018,
+      "status": "unavailable",
+      "reason": "Promise is not available"
+    },
+    {
+      "name": "Promise.all settlement",
+      "category": "async",
+      "edition": 2015,
+      "status": "unavailable",
+      "reason": "Promise is not available"
+    },
+    {
+      "name": "Promise.race settlement",
+      "category": "async",
+      "edition": 2015,
+      "status": "unavailable",
+      "reason": "Promise is not available"
+    },
+    {
+      "name": "Promise.allSettled settlement",
+      "category": "async",
+      "edition": 2020,
+      "status": "unavailable",
+      "reason": "Promise is not available"
+    },
+    {
+      "name": "Promise.any settlement",
+      "category": "async",
+      "edition": 2021,
+      "status": "unavailable",
+      "reason": "Promise is not available"
+    },
+    {
+      "name": "Promise.withResolvers settlement",
+      "category": "async",
+      "edition": 2024,
+      "status": "unavailable",
+      "reason": "Promise is not available"
+    },
+    {
+      "name": "Promise.try settlement",
+      "category": "async",
+      "edition": 2025,
+      "status": "unavailable",
+      "reason": "Promise is not available"
+    },
+    {
+      "name": "Promise microtask ordering",
+      "category": "async",
+      "edition": 2015,
+      "status": "unavailable",
+      "reason": "Promise is not available"
+    }
+  ]
+}

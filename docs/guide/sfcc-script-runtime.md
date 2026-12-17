@@ -26,6 +26,11 @@ Syntax support and API availability are separate questions. A parser accepting a
 
 See the [ESLint compatibility policy](/packages/eslint-config-sfcc/#modern-javascript-where-sfcc-supports-it) and [older compatibility modes](/packages/eslint-config-sfcc/#older-compatibility-modes) for the checks Commerce Klaus provides.
 
+For direct experiments on a non-production instance, the repository includes a
+[runtime compatibility probe cartridge](https://github.com/commerce-klaus/commerce-klaus/tree/main/cartridges/test_rhino_compat).
+Its results are specific to the tested instance and compatibility mode; follow
+its security and cleanup instructions before deploying it.
+
 ## Modules follow cartridge semantics
 
 The SFCC script runtime uses CommonJS `require()`, `module.exports`, and `exports`, with platform-specific module lookup. Read [Cartridges and cartridge paths](/guide/cartridges-and-cartridge-paths) first for the structure and precedence behind these forms:

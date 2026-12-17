@@ -19,6 +19,11 @@ Pragmatic developer tooling for Salesforce Commerce Cloud (SFCC). Commerce Klaus
 ## Examples
 
 - [`eslint-typescript-sfcc`](examples/eslint-typescript-sfcc) combines the recommended ESLint config, cartridge-aware JavaScript type checking, and the SFCC-aware Vitest runtime.
+- [`oxlint-eslint-sfcc`](examples/oxlint-eslint-sfcc) combines Oxlint, ESLint fallback rules, SFCC-aware type checking, and Vite module resolution.
+
+## Runtime compatibility tool
+
+The [`test_rhino_compat`](cartridges/test_rhino_compat) cartridge checks JavaScript support on a non-production SFCC instance.
 
 ## Documentation
 
