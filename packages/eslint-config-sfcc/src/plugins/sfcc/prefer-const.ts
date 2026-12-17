@@ -9,6 +9,24 @@ function isNeverReassigned(variable: Scope.Variable): boolean {
   return variable.references.every((ref) => !ref.isWrite() || ref.init === true)
 }
 
+function hasNestedConst(scope: Scope.Scope, names: Set<string>): boolean {
+  for (const child of scope.childScopes) {
+    if (child.type === "function" || child.type === "function-expression-name") continue
+    for (const variable of child.variables) {
+      if (
+        names.has(variable.name) &&
+        variable.defs.some(
+          (definition) => definition.type === "Variable" && definition.parent?.kind === "const",
+        )
+      ) {
+        return true
+      }
+    }
+    if (hasNestedConst(child, names)) return true
+  }
+  return false
+}
+
 const preferConst: Rule.RuleModule = {
   meta: {
     type: "suggestion",
@@ -27,19 +45,28 @@ const preferConst: Rule.RuleModule = {
   },
   create: withSfccSettings((context) => {
     function checkDeclaration(node: Rule.Node) {
-      // In Rhino-critical scopes const is broken — don't suggest it here.
-      // In any nested block, const might cause Rhino re-declaration conflicts.
-      // Also skip loop headers where rhino-const-compat already handles const→let.
-      if (isInNestedBlock(node) || isRhinoCriticalScope(node)) {
+      if (node.type !== "VariableDeclaration" || (node.kind !== "let" && node.kind !== "var")) {
+        return
+      }
+
+      if (isRhinoCriticalScope(node) || (node.kind === "let" && isInNestedBlock(node))) {
         return
       }
 
       const variables = context.sourceCode.getDeclaredVariables(node)
-      if (variables.length === 0 || !variables.every(isNeverReassigned)) {
+      if (variables.length === 0 || !variables.every(isNeverReassigned)) return
+
+      if (
+        node.kind === "let" &&
+        hasNestedConst(
+          context.sourceCode.getScope(node),
+          new Set(variables.map((variable) => variable.name)),
+        )
+      ) {
         return
       }
 
-      const kind = (node as Rule.Node & { kind: string }).kind
+      const kind = node.kind
 
       context.report({
         node: node,
@@ -56,36 +83,9 @@ const preferConst: Rule.RuleModule = {
       })
     }
 
-    function checkVarDeclaration(node: Rule.Node) {
-      // var is function-scoped, so nested-block conflicts don't apply.
-      // Only skip Rhino-critical scopes (loop headers etc.).
-      if (isRhinoCriticalScope(node)) {
-        return
-      }
-
-      const variables = context.sourceCode.getDeclaredVariables(node)
-      if (variables.length === 0 || !variables.every(isNeverReassigned)) {
-        return
-      }
-
-      context.report({
-        node: node,
-        messageId: "useConst",
-        data: { kind: "var" },
-        fix: (fixer) => {
-          const keywordToken = context.sourceCode.getFirstToken(node)
-          if (!keywordToken || keywordToken.value !== "var") {
-            return null
-          }
-
-          return fixer.replaceText(keywordToken, "const")
-        },
-      })
-    }
-
     return {
       "VariableDeclaration[kind='let']": checkDeclaration,
-      "VariableDeclaration[kind='var']": checkVarDeclaration,
+      "VariableDeclaration[kind='var']": checkDeclaration,
     }
   }),
 }

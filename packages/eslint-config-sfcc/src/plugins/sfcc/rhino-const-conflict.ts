@@ -8,6 +8,7 @@ interface FuncScope {
   allConsts: Map<string, Rule.Node[]>
   /** Only the const declarations that are inside nested blocks. */
   nestedConsts: Map<string, Rule.Node[]>
+  functionLets: Set<string>
 }
 
 const rhinoConstConflict: Rule.RuleModule = {
@@ -24,13 +25,15 @@ const rhinoConstConflict: Rule.RuleModule = {
     messages: {
       conflict:
         "'{{name}}' is declared as const in multiple block scopes of the same function. Use let to avoid a Rhino re-declaration error.",
+      mixedConflict:
+        "'{{name}}' is declared with let in the function and const in a nested block. Rename a binding to avoid a Rhino re-declaration error.",
     },
   },
   create: withSfccSettings((context) => {
     const stack: FuncScope[] = []
 
     function enterFunction(): void {
-      stack.push({ allConsts: new Map(), nestedConsts: new Map() })
+      stack.push({ allConsts: new Map(), nestedConsts: new Map(), functionLets: new Set() })
     }
 
     function exitFunction(): void {
@@ -38,6 +41,12 @@ const rhinoConstConflict: Rule.RuleModule = {
       if (!scope) return
 
       for (const [name, nestedNodes] of scope.nestedConsts) {
+        if (scope.functionLets.has(name)) {
+          for (const node of nestedNodes) {
+            context.report({ node, messageId: "mixedConflict", data: { name } })
+          }
+          continue
+        }
         if ((scope.allConsts.get(name)?.length ?? 0) > 1) {
           for (const node of nestedNodes) {
             context.report({
@@ -64,10 +73,24 @@ const rhinoConstConflict: Rule.RuleModule = {
       "ArrowFunctionExpression:exit": exitFunction,
 
       VariableDeclaration(rawNode) {
-        if (rawNode.kind !== "const" || stack.length === 0) return
+        if ((rawNode.kind !== "const" && rawNode.kind !== "let") || stack.length === 0) return
 
         const node = rawNode as Rule.Node
         const scope = stack[stack.length - 1]
+        if (rawNode.kind === "let") {
+          if (
+            node.parent?.type === "BlockStatement" &&
+            node.parent.parent &&
+            (node.parent.parent.type === "FunctionDeclaration" ||
+              node.parent.parent.type === "FunctionExpression" ||
+              node.parent.parent.type === "ArrowFunctionExpression")
+          ) {
+            for (const variable of context.sourceCode.getDeclaredVariables(rawNode)) {
+              scope.functionLets.add(variable.name)
+            }
+          }
+          return
+        }
         const nested = isInNestedBlock(node)
         const variables = context.sourceCode.getDeclaredVariables(rawNode)
 

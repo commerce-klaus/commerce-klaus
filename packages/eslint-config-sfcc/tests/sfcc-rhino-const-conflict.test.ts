@@ -35,6 +35,17 @@ test("same const name in two sibling if-blocks is reported", () => {
   expect(hits.length).toBe(2)
 })
 
+test("reports an outer let and nested const without offering an unsafe fix", () => {
+  const code = "function run() { let value = 1; { const value = 2; use(value) } return value }"
+  const messages = lint(code) as Linter.LintMessage[]
+  const conflict = messages.find((message) => message.ruleId === "sfcc/rhino-const-conflict")
+  expect(conflict?.message).toContain("Rename")
+  expect(conflict?.fix).toBeUndefined()
+  expect(messages.some((message) => message.ruleId === "sfcc/prefer-const")).toBe(false)
+  const result = lint(code, undefined, true) as Linter.FixReport
+  expect(result.output).toBe(code)
+})
+
 test("const with unique name in if-block is not reported", () => {
   const messages = lint(`
     function routeA() {

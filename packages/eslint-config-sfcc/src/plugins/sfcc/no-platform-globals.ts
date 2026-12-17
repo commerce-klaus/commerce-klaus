@@ -1,23 +1,8 @@
 import type { Rule } from "eslint"
 
+import { isGlobalReference } from "../_utils/ast.js"
+
 const PLATFORM_GLOBALS = new Set(["customer", "request", "response", "session"])
-
-function isGlobalReference(context: Rule.RuleContext, node: Rule.Node): boolean {
-  let scope: ReturnType<typeof context.sourceCode.getScope> | null = context.sourceCode.getScope(
-    node as never,
-  )
-
-  while (scope) {
-    const reference = scope.references.find((item) => item.identifier === node)
-    if (reference) {
-      return reference.resolved === null || reference.resolved.defs.length === 0
-    }
-
-    scope = scope.upper
-  }
-
-  return false
-}
 
 const noPlatformGlobals: Rule.RuleModule = {
   meta: {
@@ -54,7 +39,7 @@ const noPlatformGlobals: Rule.RuleModule = {
         if (
           PLATFORM_GLOBALS.has(node.name) &&
           !allowedGlobals.has(node.name) &&
-          isGlobalReference(context, node)
+          isGlobalReference(context, node, node)
         ) {
           context.report({
             node,

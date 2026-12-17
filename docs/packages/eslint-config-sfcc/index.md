@@ -29,7 +29,7 @@ ES5 code remains valid, but it is the compatibility floor, not the target style.
 
 ::: details Verified modern syntax and APIs
 
-- **Language syntax:** `const` and `let`, arrow functions, basic array and object destructuring, template literals, generator functions, exponentiation, and `for...of`
+- **Language syntax:** `const` and `let`, arrow functions, basic array and object destructuring, template literals, generator functions, exponentiation, numeric separators, and `for...of`
 - **Array:** `Array.from`, `Array.of`, `Array.prototype.find`, `Array.prototype.findIndex`, and `Array.prototype.includes`
 - **String:** `String.fromCodePoint` and the `includes`, `startsWith`, `endsWith`, `repeat`, `padStart`, `padEnd`, `trimStart`, and `trimEnd` prototype methods
 - **Object:** `Object.assign`, `Object.values`, `Object.entries`, and `Object.fromEntries`
@@ -44,6 +44,13 @@ In compatibility mode 22.7, basic array, object, and parameter destructuring wor
 but destructuring defaults and array or object rest fail. Spread in arrays, objects,
 and function calls also fails. The recommended config reports these forms in both
 ESLint and Oxlint and disables conflicting Unicorn fixes and suggestions.
+The 22.7 runtime also fails for a Unicode code point escape such as `\u{1F600}`,
+even though the source parses. Use surrogate-pair escapes for supplementary code
+points. A function-level `let` shadowed by a nested `const` can cause a
+redeclaration error; rename one of the bindings.
+The numeric-separator probe covered a decimal integer; other numeric forms and
+older compatibility modes were not verified, so Unicorn's separator-inserting
+fix remains disabled.
 
 ## Choose the linting workflow
 
@@ -159,10 +166,10 @@ import { defineConfig } from "eslint/config"
 export default defineConfig(sfcc.configs.recommended, sfcc.configs["compatibility-21.2"])
 ```
 
-| Preset               | Additional restrictions                                                                                                                               |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `compatibility-21.2` | Disallows BigInt, `globalThis`, and `Object.entries`, `Object.values`, and `Object.fromEntries`; disables conflicting Unicorn replacement suggestions |
-| `compatibility-22.7` | Currently none; establishes an explicit 22.7 contract for future Script API additions                                                                 |
+| Preset               | Additional restrictions                                                                                                                                   |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `compatibility-21.2` | Disallows BigInt, `globalThis`, numeric separators, `Object.entries`, `Object.values`, and `Object.fromEntries`; disables conflicting Unicorn suggestions |
+| `compatibility-22.7` | Currently none; establishes an explicit 22.7 contract for future Script API additions                                                                     |
 
 Use `createCompatibilityConfig()` to apply an older mode to a custom cartridges directory or explicit file globs:
 
@@ -410,6 +417,8 @@ Oxlint runs the complete `eslint-plugin-es-x` baseline and every JavaScript rule
 | [sfcc/no-storefront-isml-rendering](rules/sfcc/no-storefront-isml-rendering.md)               | Disallows SFRA storefront response rendering while permitting non-storefront templates such as email and XML.                                                                                                | ⚪ `off`   | ➖ No           |
 | [sfcc/no-string-equals](rules/sfcc/no-string-equals.md)                                       | Disallows Java-style `String.equals(...)` calls in JavaScript files. Use strict equality (`===`) instead.                                                                                                    | 🔴 `error` | ➖ No           |
 | [sfcc/no-string-raw](rules/sfcc/no-string-raw.md)                                             | Disallows `String.raw` because affected SFCC Rhino versions can expose its result as an internal `ConsString` to Java-backed platform APIs.                                                                  | 🔴 `error` | 🛠️ Yes          |
+| [sfcc/no-unavailable-globals](rules/sfcc/no-unavailable-globals.md)                           | Reports unavailable `Intl` and `BigInt64Array` globals.                                                                                                                                                      | 🔴 `error` | ➖ No           |
+| [sfcc/no-unicode-codepoint-escapes](rules/sfcc/no-unicode-codepoint-escapes.md)               | Reports Unicode code point escapes that can evaluate incorrectly in the SFCC script runtime.                                                                                                                 | 🔴 `error` | ➖ No           |
 | [sfcc/no-unsupported-destructuring](rules/sfcc/no-unsupported-destructuring.md)               | Disallows destructuring defaults and array rest unsupported by the SFCC script runtime.                                                                                                                      | 🔴 `error` | 🛠️ Limited; 💡  |
 | [sfcc/no-template-rendering](rules/sfcc/no-template-rendering.md)                             | Disallows access to `dw/template/ISML` and `dw/util/Template` where all server-side template rendering is prohibited.                                                                                        | ⚪ `off`   | ➖ No           |
 | [sfcc/no-type-annotations](rules/sfcc/no-type-annotations.md)                                 | Disallows type annotation syntax in JavaScript files (e.g. `const x: string = ...`, `function y(): number {}`). Rhino/E4X may accept it, but it is invalid in standard JavaScript; use JSDoc typing instead. | 🔴 `error` | 🛠️ Yes          |

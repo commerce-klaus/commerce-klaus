@@ -22,6 +22,7 @@ const compatibilityRules: Record<CompatibilityVersion, Linter.RulesRecord> = {
     "es-x/no-object-entries": "error",
     "es-x/no-object-fromentries": "error",
     "es-x/no-object-values": "error",
+    "es-x/no-numeric-separators": "error",
     "unicorn/prefer-bigint-literals": "off",
     "unicorn/prefer-global-this": "off",
     "unicorn/prefer-object-from-entries": "off",

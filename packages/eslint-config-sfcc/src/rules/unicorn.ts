@@ -17,7 +17,7 @@ const unicorn: Linter.RulesRecord = {
   "unicorn/no-for-each": "off", // for-of replacements can break SFCC host objects.
   "unicorn/no-immediate-mutation": "off", // Fixes can introduce spread syntax.
 
-  "unicorn/numeric-separators-style": "off", // Numeric separators are unsupported syntax.
+  "unicorn/numeric-separators-style": "off", // Non-decimal forms remain unverified.
 
   "unicorn/prefer-array-flat": "off", // Array#flat is unavailable.
   "unicorn/prefer-array-flat-map": "off", // Array#flatMap is unavailable.
@@ -43,7 +43,7 @@ const unicorn: Linter.RulesRecord = {
   "unicorn/prefer-queue-microtask": "off", // queueMicrotask is unavailable.
   "unicorn/prefer-reflect-apply": "off", // Reflect is unavailable.
   "unicorn/prefer-set-methods": "off", // Modern Set methods are unavailable.
-  "unicorn/prefer-string-raw": "off", // String.raw is unavailable.
+  "unicorn/prefer-string-raw": "off", // String.raw can produce incompatible Rhino strings.
   "unicorn/prefer-string-match-all": "off", // String#matchAll is unavailable.
   "unicorn/prefer-structured-clone": "off", // structuredClone is unavailable.
   "unicorn/prefer-string-replace-all": "off", // String#replaceAll is unavailable.

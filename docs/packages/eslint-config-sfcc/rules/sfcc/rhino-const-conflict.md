@@ -6,10 +6,12 @@ Detects repeated `const` declarations in nested blocks of the same function when
 
 - Tracks `const` declarations per function
 - Only reports nested-block declarations when the same name is declared as `const` elsewhere in the same function
+- Also reports a nested `const` that shadows a function-level `let`, as observed in compatibility mode 22.7
 
 ## Fix behavior
 
 - Rewrites the conflicting nested `const` declarations to `let`
+- Does not automatically rewrite a `let`/`const` conflict; rename a binding instead
 
 ## Why this rule exists
 
@@ -18,7 +20,7 @@ This is a Rhino-specific safeguard. A pattern that is legal in modern JavaScript
 ## Default behavior
 
 - 🔴 **Severity:** `error`
-- 🛠️ **Auto-fix:** yes
+- 🛠️ **Auto-fix:** conflicting `const` declarations only
 
 ## Example
 

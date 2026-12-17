@@ -12,6 +12,7 @@ const es: Linter.RulesRecord = {
   "es-x/no-object-values": "off",
   "es-x/no-object-entries": "off",
   "es-x/no-object-fromentries": "off",
+  "es-x/no-numeric-separators": "off",
   "es-x/no-for-of-loops": "off",
   "es-x/no-string-prototype-padstart-padend": "off",
   "es-x/no-string-prototype-trimstart-trimend": "off",

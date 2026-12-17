@@ -7,6 +7,7 @@ Requires `const` for `let` and `var` declarations that are never reassigned, exc
 - Finds declarations whose variables are never reassigned
 - Skips nested blocks, because Rhino can treat nested `const` bindings as conflicting function-scoped bindings
 - Skips Rhino-critical scopes, such as loop headers and related declarations handled by `sfcc/rhino-const-compat`
+- Leaves a `let` unchanged when a nested `const` uses the same name
 
 ## Fix behavior
 

@@ -871,6 +871,51 @@ describe("✅ ES baseline wiring", () => {
   })
 
   test.each([
+    ["unavailable Intl", "new Intl.NumberFormat('de-DE')", "no-unavailable-globals"],
+    ["unavailable BigInt64Array", "new BigInt64Array(1)", "no-unavailable-globals"],
+    [
+      "Unicode code point escape",
+      String.raw`const value = "\u{1F600}"`,
+      "no-unicode-codepoint-escapes",
+    ],
+    [
+      "mixed let/const redeclaration",
+      "function run() { let value = 1; { const value = 2; use(value) } return value }",
+      "rhino-const-conflict",
+    ],
+  ])("reports %s in ESLint and Oxlint", async (_, code, rule) => {
+    expect((await lint(code)).some((message) => message.ruleId === `sfcc/${rule}`)).toBe(true)
+    expect(lintWithOxlint(code)).toContain(`sfcc(${rule})`)
+  })
+
+  test("reports representative unsupported builtins and regexp features in both linters", async () => {
+    const code = `
+      Object.getOwnPropertyDescriptors({})
+      Math.sumPrecise([1, 2])
+      new Map().getOrInsert("key", 1)
+      JSON.parse("1", function (key, value, context) { return context.source })
+      Uint8Array.fromBase64("AQ==")
+      RegExp.escape("x")
+      new RegExp("a", "y")
+    `
+    const rules = [
+      "no-object-getownpropertydescriptors",
+      "no-math-sumprecise",
+      "no-map-prototype-getorinsert",
+      "no-json-parse-reviver-context-parameter",
+      "no-uint8array-frombase64",
+      "no-regexp-escape",
+      "no-regexp-y-flag",
+    ]
+    const messages = await lint(code)
+    const output = lintWithOxlint(code)
+    for (const rule of rules) {
+      expect(messages.some((message) => message.ruleId === `es-x/${rule}`)).toBe(true)
+      expect(output).toContain(`es-x(${rule})`)
+    }
+  })
+
+  test.each([
     "const [first, second] = input",
     "const { first, second } = input",
     "function read({ first, second }) { return first + second }",

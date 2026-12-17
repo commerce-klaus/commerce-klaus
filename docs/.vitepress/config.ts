@@ -228,6 +228,14 @@ export default defineConfig({
                   link: "/packages/eslint-config-sfcc/rules/sfcc/no-unsupported-destructuring",
                 },
                 {
+                  text: "no-unavailable-globals",
+                  link: "/packages/eslint-config-sfcc/rules/sfcc/no-unavailable-globals",
+                },
+                {
+                  text: "no-unicode-codepoint-escapes",
+                  link: "/packages/eslint-config-sfcc/rules/sfcc/no-unicode-codepoint-escapes",
+                },
+                {
                   text: "prefer-native-collections",
                   link: "/packages/eslint-config-sfcc/rules/sfcc/prefer-native-collections",
                 },

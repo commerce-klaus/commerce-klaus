@@ -87,6 +87,26 @@ describe("compatibility presets", () => {
     expect(await lint([...recommended, ...compatibility22_7])).toHaveLength(0)
   })
 
+  test("keeps unverified numeric separator fixes out of both compatibility modes", async () => {
+    const config = [
+      unicorn.configs.recommended,
+      { rules: { "unicorn/numeric-separators-style": "error" as const } },
+    ]
+    const code = "module.exports = 1000000"
+    expect(
+      (await lint(config, code)).some(
+        (message) => message.ruleId === "unicorn/numeric-separators-style",
+      ),
+    ).toBe(true)
+    for (const compatibility of [compatibility21_2, compatibility22_7]) {
+      expect(
+        (await lint([...config, ...recommended, ...compatibility], code)).some(
+          (message) => message.ruleId === "unicorn/numeric-separators-style",
+        ),
+      ).toBe(false)
+    }
+  })
+
   test("exports named presets and the compatibility factory", () => {
     expect(configs["compatibility-21.2"]).toBe(compatibility21_2)
     expect(configs["compatibility-22.7"]).toBe(compatibility22_7)
