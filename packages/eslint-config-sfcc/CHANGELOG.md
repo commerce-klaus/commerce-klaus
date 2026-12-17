@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.2.1
+
+### Patch Changes
+
+- d4e421e: Align compatibility checks with SFCC 22.7 runtime probes for numeric separators, Unicode escapes, unavailable globals, and mixed let/const redeclarations.
+- df27fe5: Disable Unicorn recommendations and fixes that conflict with SFCC runtime behavior, including the corresponding rules supported by Oxlint.
+- 7aac7f7: Report unsupported destructuring defaults and array rest in ESLint and Oxlint, offer a limited default-value fix and array-rest suggestion, and disable Unicorn fixes and suggestions that introduce incompatible syntax.
+
 ## 2.2.0
 
 ### Minor Changes
