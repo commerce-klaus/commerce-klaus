@@ -1,0 +1,6 @@
+# Keep overrides separate until Renovate supports pnpm's :peer selectors.
+overrides:
+  vite@*: "catalog:"
+  vitest@*: "catalog:"
+  "vite:peer": "*"
+  "vitest:peer": "*"
