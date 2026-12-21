@@ -1,6 +1,16 @@
+import type { PropertyName } from "typescript/ast"
+
 import fs from "node:fs"
 import path from "node:path"
-import ts from "typescript-legacy"
+import {
+  isIdentifier,
+  isInterfaceDeclaration,
+  isLiteralTypeNode,
+  isMethodSignatureDeclaration,
+  isPropertySignatureDeclaration,
+  isStringLiteral,
+} from "typescript/ast/is"
+import { API } from "typescript/sync"
 
 export const GENERATED_HOOK_TYPES_FILE_NAME = "sfcc-hooks.generated.d.ts"
 
@@ -28,24 +38,29 @@ export function generateHookTypes({
   readFileSync = fs.readFileSync,
   writeFileSync = fs.writeFileSync,
 }: GenerateHookTypesOptions): GenerateHookTypesResult {
-  const typesDirectory = path.join(workspaceRoot, ".b2c-script-types", "types")
-  const outputFilePath = path.join(typesDirectory, GENERATED_HOOK_TYPES_FILE_NAME)
-  const hooksDirectory = path.join(typesDirectory, "dw")
-  const sourceFiles = existsSync(hooksDirectory)
-    ? findHookDeclarations(hooksDirectory, readdirSync)
-    : []
-  const declarations = sourceFiles.flatMap((sourceFilePath) =>
-    readHookDeclarations(sourceFilePath, hooksDirectory, readFileSync),
-  )
+  const api = new API({ cwd: workspaceRoot })
+  try {
+    const typesDirectory = path.join(workspaceRoot, ".b2c-script-types", "types")
+    const outputFilePath = path.join(typesDirectory, GENERATED_HOOK_TYPES_FILE_NAME)
+    const hooksDirectory = path.join(typesDirectory, "dw")
+    const sourceFiles = existsSync(hooksDirectory)
+      ? findHookDeclarations(hooksDirectory, readdirSync)
+      : []
+    const declarations = sourceFiles.flatMap((sourceFilePath) =>
+      readHookDeclarations(api, sourceFilePath, hooksDirectory, readFileSync),
+    )
 
-  mkdirSync(typesDirectory, { recursive: true })
-  writeFileSync(outputFilePath, renderHookTypes(declarations), "utf8")
+    mkdirSync(typesDirectory, { recursive: true })
+    writeFileSync(outputFilePath, renderHookTypes(declarations), "utf8")
 
-  return {
-    outputFilePath,
-    declarationsCount: declarations.length,
-    sourceFiles,
-    written: true,
+    return {
+      outputFilePath,
+      declarationsCount: declarations.length,
+      sourceFiles,
+      written: true,
+    }
+  } finally {
+    api.close()
   }
 }
 
@@ -58,50 +73,60 @@ interface HookDeclaration {
 }
 
 function readHookDeclarations(
+  api: API,
   sourceFilePath: string,
   hooksDirectory: string,
   readFileSync: (filePath: string, encoding: BufferEncoding) => string,
 ): HookDeclaration[] {
   const sourceText = readFileSync(sourceFilePath, "utf8")
-  const sourceFile = ts.createSourceFile(sourceFilePath, sourceText, ts.ScriptTarget.Latest)
-  const interfaceDeclaration = sourceFile.statements.find(ts.isInterfaceDeclaration)
-  if (!interfaceDeclaration) {
-    return []
+  const sourceFileLease = api.createSourceFile(sourceFilePath, sourceText)
+  try {
+    const sourceFile = sourceFileLease.sourceFile
+    const interfaceDeclaration = sourceFile.statements.find(isInterfaceDeclaration)
+    if (!interfaceDeclaration) {
+      return []
+    }
+
+    const methods = new Set(
+      interfaceDeclaration.members
+        .filter(isMethodSignatureDeclaration)
+        .map((member) => getPropertyNameText(member.name))
+        .filter((name): name is string => name !== undefined),
+    )
+    const moduleSpecifier = toModuleSpecifier(sourceFilePath, hooksDirectory)
+
+    return interfaceDeclaration.members.flatMap((member) => {
+      if (
+        !isPropertySignatureDeclaration(member) ||
+        !member.type ||
+        !isLiteralTypeNode(member.type)
+      ) {
+        return []
+      }
+
+      const literal = member.type.literal
+      if (!isStringLiteral(literal) || !literal.text.startsWith("dw.")) {
+        return []
+      }
+
+      const methodName = literal.text.split(".").at(-1)
+      if (!methodName || !methods.has(methodName)) {
+        return []
+      }
+
+      return [
+        {
+          alias: toAliasName(literal.text),
+          extensionPoint: literal.text,
+          interfaceName: interfaceDeclaration.name.text,
+          methodName,
+          moduleSpecifier,
+        },
+      ]
+    })
+  } finally {
+    sourceFileLease.dispose()
   }
-
-  const methods = new Set(
-    interfaceDeclaration.members
-      .filter(ts.isMethodSignature)
-      .map((member) => getPropertyNameText(member.name))
-      .filter((name): name is string => name !== undefined),
-  )
-  const moduleSpecifier = toModuleSpecifier(sourceFilePath, hooksDirectory)
-
-  return interfaceDeclaration.members.flatMap((member) => {
-    if (!ts.isPropertySignature(member) || !member.type || !ts.isLiteralTypeNode(member.type)) {
-      return []
-    }
-
-    const literal = member.type.literal
-    if (!ts.isStringLiteral(literal) || !literal.text.startsWith("dw.")) {
-      return []
-    }
-
-    const methodName = literal.text.split(".").at(-1)
-    if (!methodName || !methods.has(methodName)) {
-      return []
-    }
-
-    return [
-      {
-        alias: toAliasName(literal.text),
-        extensionPoint: literal.text,
-        interfaceName: interfaceDeclaration.name.text,
-        methodName,
-        moduleSpecifier,
-      },
-    ]
-  })
 }
 
 function findHookDeclarations(
@@ -118,8 +143,8 @@ function findHookDeclarations(
   })
 }
 
-function getPropertyNameText(name: ts.PropertyName): string | undefined {
-  return ts.isIdentifier(name) || ts.isStringLiteral(name) ? name.text : undefined
+function getPropertyNameText(name: PropertyName): string | undefined {
+  return isIdentifier(name) || isStringLiteral(name) ? name.text : undefined
 }
 
 function toModuleSpecifier(sourceFilePath: string, hooksDirectory: string): string {

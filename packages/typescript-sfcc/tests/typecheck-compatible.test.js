@@ -2,18 +2,16 @@ import fs from "node:fs"
 import { createRequire } from "node:module"
 import os from "node:os"
 import path from "node:path"
-import nativeTypeScript from "typescript-7"
 import { expect, test } from "vite-plus/test"
 
 import {
   resolveTypeScriptBackend,
   typecheckSolutionProjectsCompatible,
 } from "../src/typecheck-compatible.ts"
-import { parseConfigFile } from "../src/typecheck.ts"
 import { typecheckTest } from "./test-helpers.js"
 
 const require = createRequire(import.meta.url)
-const nativeTypeScriptVersion = require("typescript-7/package.json").version
+const nativeTypeScriptVersion = require("typescript/package.json").version
 
 async function withTempDir(run) {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "sfcc-ts-compatible-test-"))
@@ -145,40 +143,16 @@ function setupNativeProject(tempDir) {
   return { appBase, appCustom, cartridgesDir, solutionConfigPath }
 }
 
-test("selects compiler backends without treating TypeScript 7.0 as compatible", () => {
-  expect(resolveTypeScriptBackend("5.5.4")).toBe("legacy")
-  expect(resolveTypeScriptBackend("6.0.2")).toBe("legacy")
+test("selects only the native TypeScript backend for TypeScript 7.1 or newer", () => {
   expect(resolveTypeScriptBackend("7.1.0-beta")).toBe("native")
-  expect(() => resolveTypeScriptBackend("5.4.5")).toThrow("Unsupported TypeScript version")
+  expect(() => resolveTypeScriptBackend("5.5.4")).toThrow("Unsupported TypeScript version")
+  expect(() => resolveTypeScriptBackend("6.0.2")).toThrow("Unsupported TypeScript version")
   expect(() => resolveTypeScriptBackend("7.0.0")).toThrow("Unsupported TypeScript version")
-})
-
-test("legacy synchronous APIs direct TypeScript 7 users to the compatible API", () => {
-  expect(() => parseConfigFile("/missing/jsconfig.json", "/", nativeTypeScript)).toThrow(
-    "typecheckSolutionProjectsCompatible()",
-  )
-})
-
-typecheckTest("uses the legacy backend for TypeScript 6", async () => {
-  await withTempDir(async (tempDir) => {
-    linkTypeScript(tempDir, "typescript-legacy")
-    const { appCustom, solutionConfigPath } = setupNativeProject(tempDir)
-
-    const result = await typecheckSolutionProjectsCompatible({
-      cartridgesDir: path.dirname(appCustom),
-      cwd: tempDir,
-      solutionConfigPath,
-    })
-
-    expect(result.backend).toBe("legacy")
-    expect(result.typescriptVersion).toMatch(/^6\./u)
-    expect(result.diagnostics.filter((diagnostic) => diagnostic.code === 2345)).toHaveLength(3)
-  })
 })
 
 typecheckTest("uses TypeScript 7.1 for SFCC modules and super modules", async () => {
   await withTempDir(async (tempDir) => {
-    linkTypeScript(tempDir, "typescript-7")
+    linkTypeScript(tempDir, "typescript")
     const { cartridgesDir, solutionConfigPath } = setupNativeProject(tempDir)
 
     const result = await typecheckSolutionProjectsCompatible({

@@ -1,6 +1,7 @@
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
+import { API } from "typescript/sync"
 import { expect, test } from "vite-plus/test"
 
 import { generateCustomAttributesTypes } from "../src/custom-attributes.ts"
@@ -8,11 +9,9 @@ import { generateHookTypes } from "../src/hook-types.ts"
 import { getAdditionalTypeFiles } from "../src/shared.ts"
 import {
   formatDiagnostics,
-  parseConfigFile,
-  resolveTypeScript,
   runProjectTypecheck,
-  typecheckSolutionProjects,
-} from "../src/typecheck.ts"
+  runSolutionTypecheck,
+} from "./native-typecheck-helpers.js"
 import { typecheckTest } from "./test-helpers.js"
 
 function withTempDir(run) {
@@ -44,24 +43,6 @@ function writeJson(filePath, content) {
   fs.writeFileSync(filePath, `${JSON.stringify(content, null, 2)}\n`)
 }
 
-test("resolveTypeScript loads TypeScript from the consumer project", () => {
-  withTempDir((tempDir) => {
-    const typescriptDirectory = path.join(tempDir, "node_modules", "typescript")
-    fs.mkdirSync(typescriptDirectory, { recursive: true })
-    writeJson(path.join(typescriptDirectory, "package.json"), {
-      main: "index.cjs",
-      name: "typescript",
-      version: "99.0.0-project",
-    })
-    fs.writeFileSync(
-      path.join(typescriptDirectory, "index.cjs"),
-      'module.exports = { version: "99.0.0-project" }\n',
-    )
-
-    expect(resolveTypeScript(tempDir).version).toBe("99.0.0-project")
-  })
-})
-
 test("getAdditionalTypeFiles includes generated, cartridges-level, and per-cartridge declarations", () => {
   const workspaceRoot = "/workspace"
   const cartridgesDir = "/workspace/cartridges"
@@ -92,7 +73,6 @@ test("parseConfigFile parses a valid config and resolves file names", () => {
     writeJson(configPath, {
       compilerOptions: {
         allowJs: true,
-        baseUrl: ".",
         checkJs: true,
         ignoreDeprecations: "6.0",
         noEmit: true,
@@ -101,9 +81,13 @@ test("parseConfigFile parses a valid config and resolves file names", () => {
       include: ["index.js"],
     })
 
-    const parsed = parseConfigFile(configPath, tempDir)
-
-    expect(parsed.fileNames).toContain(sourcePath)
+    const api = new API({ cwd: tempDir })
+    try {
+      const parsed = api.parseConfigFile(configPath)
+      expect(parsed.fileNames).toContain(sourcePath)
+    } finally {
+      api.close()
+    }
   })
 })
 
@@ -112,9 +96,13 @@ test("parseConfigFile reports errors for invalid config JSON", () => {
     const configPath = path.join(tempDir, "jsconfig.json")
     fs.writeFileSync(configPath, "{ invalid json\n")
 
-    const parsed = parseConfigFile(configPath, tempDir)
-
-    expect(parsed.errors.length).toBeGreaterThan(0)
+    const api = new API({ cwd: tempDir })
+    try {
+      const parsed = api.parseConfigFile(configPath)
+      expect(parsed.errors.length).toBeGreaterThan(0)
+    } finally {
+      api.close()
+    }
   })
 })
 
@@ -240,7 +228,6 @@ test("runProjectTypecheck resolves generated Salesforce hook aliases in JavaScri
     writeJson(configPath, {
       compilerOptions: {
         allowJs: true,
-        baseUrl: ".",
         checkJs: true,
         ignoreDeprecations: "6.0",
         noEmit: true,
@@ -679,7 +666,6 @@ test("runProjectTypecheck resolves typed SystemObjectMgr results", () => {
       compilerOptions: {
         allowJs: true,
         checkJs: true,
-        baseUrl: ".",
         ignoreDeprecations: "6.0",
         noEmit: true,
         strict: true,
@@ -839,7 +825,6 @@ test("runProjectTypecheck resolves typed CustomObjectMgr results", () => {
       compilerOptions: {
         allowJs: true,
         checkJs: true,
-        baseUrl: ".",
         ignoreDeprecations: "6.0",
         noEmit: true,
         strict: true,
@@ -894,7 +879,8 @@ test("typecheckSolutionProjects typechecks all references from solution config",
         include: ["cartridge/**/*.js"],
       })
 
-      const diagnostics = typecheckSolutionProjects({
+      const diagnostics = runSolutionTypecheck({
+        cwd: tempDir,
         solutionConfigPath,
         cartridgesDir,
       })
@@ -902,8 +888,7 @@ test("typecheckSolutionProjects typechecks all references from solution config",
       expect(diagnostics.length).toBeGreaterThan(0)
       expect(
         diagnostics.some(
-          (diagnostic) =>
-            diagnostic.file?.fileName && diagnostic.file.fileName.endsWith("broken.js"),
+          (diagnostic) => diagnostic.fileName && diagnostic.fileName.endsWith("broken.js"),
         ),
       ).toBe(true)
     })
@@ -1096,7 +1081,6 @@ test("runProjectTypecheck loads generated custom attribute typings from b2c-scri
 
     writeJson(configPath, {
       compilerOptions: {
-        baseUrl: ".",
         allowJs: true,
         checkJs: true,
         noEmit: true,
@@ -1110,7 +1094,7 @@ test("runProjectTypecheck loads generated custom attribute typings from b2c-scri
     expect(diagnostics.length).toBeGreaterThan(0)
     expect(diagnostics.some((diagnostic) => diagnostic.code === 2339)).toBe(true)
     // oxlint-disable-next-line typescript/no-base-to-string
-    const messages = diagnostics.map((diagnostic) => String(diagnostic.messageText)).join("\n")
+    const messages = formatDiagnostics(diagnostics, tempDir)
     expect(messages).toContain("unknown")
   })
 })
@@ -1222,7 +1206,6 @@ test("runProjectTypecheck preserves SFCC compatibility typing with generated cus
       compilerOptions: {
         allowJs: true,
         checkJs: true,
-        baseUrl: ".",
         ignoreDeprecations: "6.0",
         noEmit: true,
         strict: true,

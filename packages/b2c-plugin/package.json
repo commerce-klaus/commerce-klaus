@@ -30,7 +30,7 @@
     "registry": "https://registry.npmjs.org"
   },
   "scripts": {
-    "build": "tsc6 -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json",
     "test": "vp test",
     "check": "vp check",
     "prepublishOnly": "pnpm run build"
@@ -51,7 +51,7 @@
   "peerDependencies": {
     "@oclif/core": "^4 || ^5.0.0",
     "@salesforce/b2c-cli": ">=1.23.0 <3",
-    "typescript": ">=5.5.0 <7 || >=7.1.0-beta <8"
+    "typescript": ">=7.1.0 <8"
   },
   "oclif": {
     "commands": {

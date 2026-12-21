@@ -17,14 +17,6 @@ test("CLI bin targets exist before the package is built", () => {
   }
 })
 
-test("typecheck CLI runner is available to command adapters", () => {
-  expect(packageManifest.exports["./typecheck-cli"]).toEqual({
-    types: "./dist/typecheck-cartridges.d.mts",
-    import: "./dist/typecheck-cartridges.mjs",
-    require: "./dist/typecheck-cartridges.cjs",
-  })
-})
-
 test("oclif commands are available to CLI adapters", () => {
   expect(packageManifest.exports["./commands"]).toEqual({
     types: "./dist/commands.d.mts",
@@ -34,9 +26,11 @@ test("oclif commands are available to CLI adapters", () => {
   expect(packageManifest.dependencies["@oclif/core"]).toBe("catalog:")
 })
 
-test("supports the legacy TypeScript plugin range and the native TypeScript API range", () => {
-  expect(packageManifest.peerDependencies.typescript).toBe(">=5.5.0 <7 || >=7.1.0 <8")
-  expect(packageManifest.dependencies["typescript-legacy"]).toBe("catalog:")
+test("supports only the TypeScript 7.1 native TypeScript API range", () => {
+  expect(packageManifest.peerDependencies.typescript).toBe(">=7.1.0 <8")
+  expect(packageManifest.dependencies["typescript-legacy"]).toBeUndefined()
+  expect(packageManifest.devDependencies.typescript).toBe("catalog:")
+  expect(packageManifest.exports["./tsserver-plugin"]).toBeUndefined()
   expect(packageManifest.exports["./typecheck-compatible"]).toEqual({
     types: "./dist/typecheck-compatible.d.mts",
     import: "./dist/typecheck-compatible.mjs",

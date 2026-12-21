@@ -41,6 +41,16 @@ test("installs the type command implementation as a runtime dependency", () => {
   expect(manifest.peerDependencies?.["@commerce-klaus/typescript-sfcc"]).toBeUndefined()
 })
 
+test("supports only TypeScript 7.1 and newer for native typechecking", () => {
+  const manifest = JSON.parse(
+    fs.readFileSync(path.join(packageDirectory, "package.json"), "utf8"),
+  ) as {
+    peerDependencies?: Record<string, string>
+  }
+
+  expect(manifest.peerDependencies?.typescript).toBe(">=7.1.0 <8")
+})
+
 test("types clean emits structured JSON and removes only generated types", async () => {
   const projectDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "b2c-types-clean-"))
   temporaryDirectories.push(projectDirectory)

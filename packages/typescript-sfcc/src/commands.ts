@@ -7,8 +7,8 @@ import { renderCleanGeneratedTypes } from "./clean-types-output.ts"
 import { cleanGeneratedTypes, type CleanGeneratedTypesResult } from "./clean-types.ts"
 import { renderSyncTypesResult } from "./sync-types-output.ts"
 import { SyncTypesExecutionError, syncTypes, type SyncTypesResult } from "./sync-types.ts"
-import { parseArguments } from "./typecheck-cartridges.ts"
 import { typecheckSolutionProjectsCompatible } from "./typecheck-compatible.ts"
+import { parseTypecheckArguments } from "./typecheck.ts"
 import { renderTypesStatus } from "./types-status-output.ts"
 import { getTypesStatus, type TypesStatusResult } from "./types-status.ts"
 
@@ -124,7 +124,7 @@ export class TypecheckCommand extends CommerceKlausCommand {
       ...(flags.project ? ["--project", flags.project] : []),
       ...(flags["cartridges-dir"] ? ["--cartridges-dir", flags["cartridges-dir"]] : []),
     ]
-    const { solutionConfigPath, cartridgesDir } = parseArguments(args, currentDirectory)
+    const { solutionConfigPath, cartridgesDir } = parseTypecheckArguments(args, currentDirectory)
 
     if (!this.jsonEnabled()) {
       ux.stdout(`Checking SFCC cartridge types in ${ux.colorize("dim", solutionConfigPath)}`)

@@ -16,14 +16,6 @@ export {
 } from "./shared.ts"
 
 export {
-  createFormatHost,
-  formatDiagnostics,
-  parseConfigFile,
-  resolveTypecheckProjects,
-  runProjectTypecheck,
-  typecheckSolutionProjects,
-} from "./typecheck.ts"
-export {
   resolveTypeScriptBackend,
   typecheckSolutionProjectsCompatible,
   type CompatibleDiagnostic,
@@ -31,6 +23,7 @@ export {
   type CompatibleTypecheckResult,
   type TypeScriptBackend,
 } from "./typecheck-compatible.ts"
+export { resolveTypecheckProjects, withGeneratedTypeFiles } from "./typecheck.ts"
 
 export { validateHookRegistrations } from "./hooks.ts"
 export { generateHookTypes } from "./hook-types.ts"

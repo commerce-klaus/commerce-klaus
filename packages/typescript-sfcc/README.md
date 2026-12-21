@@ -2,12 +2,12 @@
 
 # @commerce-klaus/typescript-sfcc
 
-TypeScript tooling for Salesforce Commerce Cloud cartridge projects. It provides cartridge-aware editor resolution, command-line type checking, and project-specific generated types while SFCC runtime code remains JavaScript with JSDoc.
+TypeScript tooling for Salesforce Commerce Cloud cartridge projects. It provides command-line type checking and project-specific generated types while SFCC runtime code remains JavaScript with JSDoc.
 
 ## Highlights
 
-- Resolves `dw/*`, `*/`, `~/`, cartridge aliases, and `module.superModule`
-- Typechecks cartridges with TypeScript 5.5–6 or the TypeScript 7.1+ native API
+- Resolves `dw/*`, `*/`, `~/`, cartridge aliases, and `module.superModule` during typechecks
+- Typechecks cartridges with the TypeScript 7.1+ native API
 - Generates types for custom attributes, hooks, Custom APIs, and custom job steps with overridable chunk item types
 - Validates hook registrations and statically detectable exports
 
@@ -53,28 +53,9 @@ vp install -D @commerce-klaus/typescript-sfcc typescript @salesforce/b2c-cli
 TypeScript 7.1 is stable. Install the regular `typescript` package; no beta
 alias is needed.
 
-With TypeScript 5.5–6, enable the editor plugin in a cartridge `jsconfig.json`
-or `tsconfig.json`:
-
-```json
-{
-  "compilerOptions": {
-    "plugins": [{ "name": "@commerce-klaus/typescript-sfcc" }]
-  }
-}
-```
-
-The plugin composes with the
-[official Salesforce B2C Commerce VS Code extension](https://salesforcecommercecloud.github.io/b2c-developer-tooling/vscode-extension/).
-Existing language-service resolutions from Salesforce take precedence; Commerce
-Klaus fills unresolved modules and adds generated project declarations and
-`module.superModule` support.
-
-TypeScript 7.1 uses a native language server and no longer loads tsserver
-plugins. The CLI and type generators support TypeScript 7.1+, but the editor
-plugin currently requires TypeScript 5.5–6. Projects that only use the CLI and
-generators can adopt TypeScript 7.1 without installing an older project
-compiler.
+The CLI and type generators require TypeScript 7.1 or newer and use its native
+compiler API. Commerce Klaus does not provide an editor plugin for the native
+TypeScript language server.
 
 Synchronize types and run the cartridge typecheck:
 
