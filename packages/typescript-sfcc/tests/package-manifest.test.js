@@ -35,7 +35,7 @@ test("oclif commands are available to CLI adapters", () => {
 })
 
 test("supports the legacy TypeScript plugin range and the native TypeScript API range", () => {
-  expect(packageManifest.peerDependencies.typescript).toBe(">=5.5.0 <7 || >=7.1.0-beta <8")
+  expect(packageManifest.peerDependencies.typescript).toBe(">=5.5.0 <7 || >=7.1.0 <8")
   expect(packageManifest.dependencies["typescript-legacy"]).toBe("catalog:")
   expect(packageManifest.exports["./typecheck-compatible"]).toEqual({
     types: "./dist/typecheck-compatible.d.mts",

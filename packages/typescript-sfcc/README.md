@@ -50,8 +50,8 @@ yarn add -D @commerce-klaus/typescript-sfcc typescript @salesforce/b2c-cli
 vp install -D @commerce-klaus/typescript-sfcc typescript @salesforce/b2c-cli
 ```
 
-While TypeScript 7.1 is on the beta channel, replace `typescript` with
-`typescript@beta` in the command for your package manager.
+TypeScript 7.1 is stable. Install the regular `typescript` package; no beta
+alias is needed.
 
 With TypeScript 5.5–6, enable the editor plugin in a cartridge `jsconfig.json`
 or `tsconfig.json`:

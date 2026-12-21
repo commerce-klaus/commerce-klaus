@@ -79,27 +79,8 @@ vp install -D @commerce-klaus/typescript-sfcc typescript @salesforce/b2c-cli
 
 :::
 
-While TypeScript 7.1 is on the beta channel, install it explicitly:
-
-::: code-group
-
-```bash [pnpm]
-pnpm add -D typescript@beta
-```
-
-```bash [npm]
-npm install -D typescript@beta
-```
-
-```bash [Yarn]
-yarn add -D typescript@beta
-```
-
-```bash [Vite+]
-vp install -D typescript@beta
-```
-
-:::
+TypeScript 7.1 is stable. Install the regular `typescript` package; no beta
+alias is needed.
 
 ## SFCC Script Types Setup
 
@@ -460,7 +441,8 @@ The typecheck loads the project's installed TypeScript compiler, including when
 it runs through the B2C CLI plugin. TypeScript 5.5–6 uses the established
 compiler-host adapter; TypeScript 7.1+ uses the native synchronous API. Both
 adapters delegate cartridge ordering and SFCC module semantics to the shared
-resolver.
+resolver. Existing `compilerOptions.paths` mappings also continue to resolve
+modules that are not handled by the SFCC resolver.
 
 Programmatic integrations that need both compiler generations should call the
 asynchronous `typecheckSolutionProjectsCompatible()` export. The existing

@@ -188,37 +188,51 @@ async function runNativeTypecheck(
         ...parsedConfig.options.paths,
         ...createSfccPaths(configPath, project.cartridgeRoots),
       }
-      const moduleResolver = api.createModuleResolver(parsedConfig.options, {
-        resolveModuleName: (moduleName, containingDirectory) => {
-          const resolvedFileName = resolveSfccModule(moduleName, containingDirectory)
-          return resolvedFileName ? { resolvedFileName } : undefined
-        },
-      })
-
+      const fallbackModuleResolver = api.createModuleResolver(parsedConfig.options)
       try {
-        const program = api.createProgram(
-          withGeneratedTypeFiles(parsedConfig.fileNames, configPath, project.cartridgeRoots),
-          parsedConfig.options,
-          {
-            configFileParsingDiagnostics: parsedConfig.errors,
-            moduleResolver,
-            projectReferences: parsedConfig.projectReferences,
+        const moduleResolver = api.createModuleResolver(parsedConfig.options, {
+          resolveModuleName: (moduleName, containingDirectory, resolutionMode, options) => {
+            const resolvedFileName = resolveSfccModule(moduleName, containingDirectory)
+            return (
+              (resolvedFileName ? { resolvedFileName } : undefined) ??
+              fallbackModuleResolver.resolveModuleName(
+                moduleName,
+                containingDirectory,
+                resolutionMode,
+                {
+                  snapshot: options.snapshot,
+                },
+              ).resolvedModule
+            )
           },
-        )
-
+        })
         try {
-          nativeDiagnostics.push(
-            ...parsedConfig.errors,
-            ...program.getGlobalDiagnostics(),
-            ...program.getProgramDiagnostics(),
-            ...program.getSyntacticDiagnostics(),
-            ...program.getSemanticDiagnostics(),
+          const program = api.createProgram(
+            withGeneratedTypeFiles(parsedConfig.fileNames, configPath, project.cartridgeRoots),
+            parsedConfig.options,
+            {
+              configFileParsingDiagnostics: parsedConfig.errors,
+              moduleResolver,
+              projectReferences: parsedConfig.projectReferences,
+            },
           )
+
+          try {
+            nativeDiagnostics.push(
+              ...parsedConfig.errors,
+              ...program.getGlobalDiagnostics(),
+              ...program.getProgramDiagnostics(),
+              ...program.getSyntacticDiagnostics(),
+              ...program.getSemanticDiagnostics(),
+            )
+          } finally {
+            program.dispose()
+          }
         } finally {
-          program.dispose()
+          moduleResolver.dispose()
         }
       } finally {
-        moduleResolver.dispose()
+        fallbackModuleResolver.dispose()
       }
     }
   } finally {
