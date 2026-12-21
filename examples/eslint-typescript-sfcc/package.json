@@ -7,7 +7,7 @@
     "build": "vp run lint:cartridges && vp run lint:tests && vp run typecheck:cartridges && vp run test",
     "lint": "eslint cartridges tests",
     "prepare": "vp run setup:b2c-plugin",
-    "typecheck:cartridges": "b2c klaus types sync --min-version 26.7.0 && b2c klaus types check",
+    "typecheck:cartridges": "b2c klaus types sync --min-version 26.7.0 && b2c klaus types check --project-directory ../../packages/typescript-sfcc --project ../../examples/eslint-typescript-sfcc/cartridges/jsconfig.json --cartridges-dir ../../examples/eslint-typescript-sfcc/cartridges",
     "types:sfcc:sync": "b2c klaus types sync --min-version 26.7.0",
     "types:sfcc:sync:force": "b2c klaus types sync --force"
   },
@@ -26,7 +26,7 @@
     "eslint-plugin-sonarjs": "catalog:",
     "eslint-plugin-unicorn": "catalog:",
     "globals": "catalog:",
-    "typescript": "^7.1.2",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vite-plus": "catalog:"
   }
 }

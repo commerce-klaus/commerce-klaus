@@ -251,6 +251,8 @@ Do not configure the Vite and Vitest plugins together. The Vitest package alread
 
 See the [ESLint, TypeScript, and Vitest SFCC example](https://github.com/commerce-klaus/commerce-klaus/tree/main/examples/eslint-typescript-sfcc) for a runnable two-cartridge setup. It demonstrates a shared cartridge path loaded from the site template, generated SFCC types, custom attributes, hooks, a Custom API, cartridge overrides, and the SFCC-aware Vitest runtime.
 
+The example keeps its ESLint and native SFCC typecheck toolchains separate: `typescript-eslint` currently requires TypeScript 6, while native SFCC typechecking uses TypeScript 7.1 or newer.
+
 For a smaller Vite+ setup, see the [Oxlint and ESLint SFCC example](https://github.com/commerce-klaus/commerce-klaus/tree/main/examples/oxlint-eslint-sfcc). It runs the Oxlint-compatible SFCC rules through Vite+ and follows them with the minimal ESLint fallback while using the same TypeScript and Vite module resolution.
 
 ## Next step

@@ -24,7 +24,7 @@ catalog:
   fast-xml-parser: ^5.8.0
   globals: ^17.4.0
   oxlint: ^1.79.0
-  typescript: npm:@typescript/typescript6@^6.0.2
+  typescript: ^7.1.2
   vite: npm:@voidzero-dev/vite-plus-core@latest
   vitest: 5.1.2
   vite-plus: latest
