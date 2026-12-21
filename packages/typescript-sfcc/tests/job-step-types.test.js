@@ -4,7 +4,7 @@ import path from "node:path"
 import { expect, test } from "vite-plus/test"
 
 import { generateJobStepTypes } from "../src/job-step-types.ts"
-import { runProjectTypecheck } from "../src/typecheck.ts"
+import { runProjectTypecheck } from "./native-typecheck-helpers.js"
 import { typecheckTest } from "./test-helpers.js"
 
 test("generateJobStepTypes creates declarations from effective steptypes.json definitions", () => {

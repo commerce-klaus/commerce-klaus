@@ -7,7 +7,6 @@
     "demandware",
     "salesforce",
     "sfcc",
-    "tsserver",
     "typescript"
   ],
   "homepage": "https://commerce-klaus.github.io/commerce-klaus/packages/typescript-sfcc/",
@@ -30,34 +29,19 @@
     "dist"
   ],
   "type": "module",
-  "main": "./dist/tsserver-plugin.cjs",
+  "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",
-  "types": "./dist/index.d.mts",
+  "types": "./dist/index.d.cts",
   "exports": {
     ".": {
       "types": "./dist/index.d.mts",
       "import": "./dist/index.mjs",
-      "require": "./dist/tsserver-plugin.cjs"
-    },
-    "./tsserver-plugin": {
-      "types": "./dist/tsserver-plugin.d.cts",
-      "import": "./dist/tsserver-plugin.mjs",
-      "require": "./dist/tsserver-plugin.cjs"
-    },
-    "./typecheck": {
-      "types": "./dist/typecheck.d.mts",
-      "import": "./dist/typecheck.mjs",
-      "require": "./dist/typecheck.cjs"
+      "require": "./dist/index.cjs"
     },
     "./typecheck-compatible": {
       "types": "./dist/typecheck-compatible.d.mts",
       "import": "./dist/typecheck-compatible.mjs",
       "require": "./dist/typecheck-compatible.cjs"
-    },
-    "./typecheck-cli": {
-      "types": "./dist/typecheck-cartridges.d.mts",
-      "import": "./dist/typecheck-cartridges.mjs",
-      "require": "./dist/typecheck-cartridges.cjs"
     },
     "./sync-types": {
       "types": "./dist/sync-types.d.mts",
@@ -77,7 +61,7 @@
     "registry": "https://registry.npmjs.org"
   },
   "scripts": {
-    "build": "vp pack && vp exec tsc -p tsconfig.tsserver-plugin.json",
+    "build": "vp pack",
     "test": "vp test",
     "check": "vp check",
     "prepublishOnly": "pnpm run build"
@@ -85,18 +69,16 @@
   "dependencies": {
     "@commerce-klaus/config": "workspace:^",
     "@commerce-klaus/sfcc-module-resolver": "workspace:^",
-    "@oclif/core": "catalog:",
-    "typescript-legacy": "catalog:"
+    "@oclif/core": "catalog:"
   },
   "devDependencies": {
     "@types/node": "catalog:",
-    "typescript": "catalog:",
-    "typescript-7": "catalog:",
+    "typescript": "npm:typescript@^7.1.2",
     "vite-plus": "catalog:"
   },
   "peerDependencies": {
     "@salesforce/b2c-cli": ">=1.18.0",
-    "typescript": ">=5.5.0 <7 || >=7.1.0 <8"
+    "typescript": ">=7.1.0 <8"
   },
   "packageManager": "pnpm@12.30.1"
 }

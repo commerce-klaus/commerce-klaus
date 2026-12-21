@@ -6,9 +6,8 @@ TypeScript tooling for Salesforce Commerce Cloud cartridge projects.
 
 The package ships these main integration paths:
 
-- a TypeScript 5.5–6 tsserver plugin that resolves SFCC-specific module patterns such as `~/...`, `*/...`, cartridge aliases, and `module.superModule`
-- a CLI that typechecks cartridge projects with either the TypeScript 5.5–6 compiler API or the TypeScript 7.1+ native API
-- compiler-independent project type generation for both TypeScript generations
+- a CLI that typechecks cartridge projects with the TypeScript 7.1+ native API
+- project type generation for TypeScript 7.1+
 
 ## What Commerce Klaus adds
 
@@ -111,7 +110,7 @@ Notes:
 
 - `sfcc-ts-sync-types` extends `b2c-script-types` by reading all XML files under `<siteTemplatePath>/meta/*.xml` (default: `sites/site_template/meta/*.xml`) and generating custom attribute declarations into `.b2c-script-types/types/sfcc-custom-attributes.generated.d.ts`.
 - Custom Object and System Object attribute interfaces are available by name to JavaScript JSDoc from `.b2c-script-types/types/sfcc-custom-attributes.generated.d.ts`, for example `CustomObjectExampleNotificationCustomAttributes` and `ProductCustomAttributes`.
-- The generated declarations are consumed by both `sfcc-ts-typecheck` and the tsserver plugin, so editor diagnostics and CLI diagnostics use the same custom attribute typing.
+- The generated declarations are consumed by `sfcc-ts-typecheck` for consistent custom attribute typing.
 - The generated declarations also patch `dw/object/SystemObjectMgr` so supported `type` literals narrow `getAllSystemObjects`, `querySystemObject`, and `querySystemObjects` to the matching system object class.
 - Custom attribute values are inferred by metadata type. Enum values expose both the SFCC `value` property and `getValue()`/`getDisplayValue()` methods; `select-multiple-flag=true` is treated as a multi-value enum and emitted as `SfccEnumValue<T>[]`.
 - Attribute type values follow Salesforce metadata schema (`metadata.xsd`), where enum multi-select is modeled via `enum-of-*` plus `select-multiple-flag=true` (not via `set-of-enum-of-*`).
@@ -230,7 +229,7 @@ exports.calculate = calculate
 
 `SfccHooks` includes only hook signatures declared by the synchronized Salesforce Script API types. Shopper API hook documents and project-specific `c_*` response fields remain project-local types.
 
-For Shopper API hooks, add an optional `sfcc-hooks.d.ts` file next to `cartridges/jsconfig.json`. It is loaded automatically by both `sfcc-ts-typecheck` and the tsserver plugin, even when cartridge project configs include JavaScript files only. Keep document models narrow and declare only the fields read or written by the hook:
+For Shopper API hooks, add an optional `sfcc-hooks.d.ts` file next to `cartridges/jsconfig.json`. It is loaded automatically by `sfcc-ts-typecheck`, even when cartridge project configs include JavaScript files only. Keep document models narrow and declare only the fields read or written by the hook:
 
 ```ts{4-6} [cartridges/sfcc-hooks.d.ts]
 export {}
@@ -385,46 +384,21 @@ The generated function types then make `read` return `ReadItem`, pass it to `pro
 
 When the generated declaration is loaded together with `@commerce-klaus/vitest-sfcc`, `loadSfccJobStep()` accepts only registered type IDs and its `run()` method requires the corresponding `Input`. Without generated declarations, the API retains its general `string` and `Record<string, unknown>` fallback.
 
-## tsserver Plugin
+## Editor Integration and TypeScript Support
 
 ### TypeScript version support
 
-| Project TypeScript | Typecheck CLI | Type generation | Editor plugin     |
-| ------------------ | ------------- | --------------- | ----------------- |
-| 5.5–6.x            | Supported     | Supported       | Supported         |
-| 7.0.x              | Not supported | Not supported   | Not supported     |
-| 7.1+               | Supported     | Supported       | Not yet supported |
+| Project TypeScript | Typecheck CLI | Type generation | Commerce Klaus editor plugin |
+| ------------------ | ------------- | --------------- | ---------------------------- |
+| <7.1               | Not supported | Not supported   | Not provided                 |
+| 7.1+               | Supported     | Supported       | Not provided                 |
 
-TypeScript 7.1 replaces tsserver with a native language server. It provides a
-new compiler API, which Commerce Klaus uses for command-line typechecking, but
-it does not load existing language-service plugins. Content mappers are not a
-replacement for this package because TypeScript does not allow them to register
-the built-in `.js` extension used by SFCC cartridges.
+TypeScript 7.1 uses a native language server and native compiler API rather than
+tsserver plugins. Commerce Klaus uses the native API for typechecking and type
+generation; it does not provide an editor plugin for the language server.
 
-The missing TypeScript 7 editor plugin hook is tracked upstream in the
+The native editor plugin extension point is tracked upstream in the
 [TypeScript native plugin discussion](https://github.com/microsoft/typescript-go/discussions/475).
-Until an appropriate hook is available, the package keeps the proven tsserver
-plugin for TypeScript 5.5–6 without forcing CLI-only projects to stay on an
-older compiler.
-
-With TypeScript 5.5–6, add the plugin to your cartridge `jsconfig.json` or
-`tsconfig.json`:
-
-```json{3} [cartridges/jsconfig.json]
-{
-  "compilerOptions": {
-    "plugins": [{ "name": "@commerce-klaus/typescript-sfcc" }]
-  }
-}
-```
-
-The plugin is additive when the
-[official Salesforce B2C Commerce VS Code extension](https://salesforcecommercecloud.github.io/b2c-developer-tooling/vscode-extension/)
-is installed. Resolutions already supplied by Salesforce's TypeScript Server
-plugin take precedence. Commerce Klaus only resolves modules left unresolved and
-continues to load generated project declarations and transform
-`module.superModule`. Without the Salesforce extension, the Commerce Klaus
-resolver remains a standalone fallback.
 
 ## CLI
 
@@ -437,17 +411,11 @@ Both commands use oclif, matching the B2C CLI plugin commands for flag parsing,
 help, colored terminal output, errors, and structured `--json` output. Run either
 command with `--help` to see its complete option reference.
 
-The typecheck loads the project's installed TypeScript compiler, including when
-it runs through the B2C CLI plugin. TypeScript 5.5–6 uses the established
-compiler-host adapter; TypeScript 7.1+ uses the native synchronous API. Both
-adapters delegate cartridge ordering and SFCC module semantics to the shared
-resolver. Existing `compilerOptions.paths` mappings also continue to resolve
-modules that are not handled by the SFCC resolver.
-
-Programmatic integrations that need both compiler generations should call the
-asynchronous `typecheckSolutionProjectsCompatible()` export. The existing
-synchronous `typecheckSolutionProjects()` and `runProjectTypecheck()` exports
-remain available for TypeScript 5.5–6 integrations.
+The typecheck loads the project's installed TypeScript 7.1+ compiler, including
+when it runs through the B2C CLI plugin. The native synchronous API delegates
+cartridge ordering and SFCC module semantics to the shared resolver. Existing
+`compilerOptions.paths` mappings also continue to resolve modules that are not
+handled by the SFCC resolver.
 
 The Salesforce extension provides editor IntelliSense but does not expose a
 project-wide TypeScript check. Use `sfcc-ts-typecheck` locally and in CI to apply
@@ -548,7 +516,7 @@ Project-specific hook names do not necessarily identify an exported method, so t
 
 The checker does not maintain or validate against a list of known Salesforce extension point names. The vendored hook declarations under `.b2c-script-types/types/dw/**/hooks/*.d.ts` only cover a subset of valid `dw.*` hooks (for example, `CalculateHooks` does not model `dw.order.calculateDiscounts`), so an unmodeled hook name is not necessarily invalid.
 
-Registration validation runs as part of `sfcc-ts-typecheck` only; the tsserver plugin does not validate `hooks.json` in the editor.
+Registration validation runs as part of `sfcc-ts-typecheck`; no editor plugin validates `hooks.json`.
 
 Diagnostics for a specific `hooks.json` registration (unresolved script, missing export) are anchored to that entry, not to the top of the file, so multiple registration issues in the same `hooks.json` are reported at their correct positions.
 

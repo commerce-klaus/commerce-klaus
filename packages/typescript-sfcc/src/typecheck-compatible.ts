@@ -2,23 +2,21 @@ import fs from "node:fs"
 import { createRequire } from "node:module"
 import path from "node:path"
 import { pathToFileURL } from "node:url"
-import legacyTypeScript from "typescript-legacy"
 
 import { validateHookRegistrations } from "./hooks.ts"
-import { createModuleResolver, createSfccPaths, transformSuperModuleSource } from "./shared.ts"
+import { runNativeProjectTypecheck } from "./native-typecheck.ts"
+import { transformSuperModuleSource } from "./shared.ts"
 import {
   resolveTypecheckProjects,
   type TypecheckOptions,
   type ResolvedTypecheckProjects,
-  withGeneratedTypeFiles,
 } from "./typecheck.ts"
-import { formatDiagnostics, resolveTypeScript, runProjectTypecheck } from "./typecheck.ts"
 
-type NativeSyncModule = typeof import("typescript-7/sync")
-type NativeFsModule = typeof import("typescript-7/fs")
-type NativeDiagnostic = import("typescript-7/sync").Diagnostic
+type NativeSyncModule = typeof import("typescript/sync")
+type NativeFsModule = typeof import("typescript/fs")
+type NativeDiagnostic = import("typescript/sync").Diagnostic
 
-export type TypeScriptBackend = "legacy" | "native"
+export type TypeScriptBackend = "native"
 
 export type CompatibleTypecheckOptions = TypecheckOptions
 
@@ -54,11 +52,6 @@ export async function typecheckSolutionProjectsCompatible(
 ): Promise<CompatibleTypecheckResult> {
   const project = resolveTypecheckProjects(options)
   const installation = resolveTypeScriptInstallation(project.cwd, "typescript")
-
-  if (installation.backend === "legacy") {
-    return runLegacyTypecheck(project, installation)
-  }
-
   return runNativeTypecheck(project, installation)
 }
 
@@ -70,16 +63,11 @@ export function resolveTypeScriptBackend(version: string): TypeScriptBackend {
 
   const major = Number(match[1])
   const minor = Number(match[2])
-  if ((major === 5 && minor >= 5) || major === 6) {
-    return "legacy"
-  }
   if (major === 7 && minor >= 1) {
     return "native"
   }
 
-  throw new Error(
-    `Unsupported TypeScript version ${version}. Supported versions are >=5.5 <7 and >=7.1 <8.`,
-  )
+  throw new Error(`Unsupported TypeScript version ${version}. Supported versions are >=7.1 <8.`)
 }
 
 function resolveTypeScriptInstallation(
@@ -89,23 +77,7 @@ function resolveTypeScriptInstallation(
   const require = createRequire(path.join(path.resolve(currentDirectory), "package.json"))
   let packageJsonPath: string
 
-  try {
-    packageJsonPath = require.resolve(`${packageName}/package.json`)
-  } catch (error) {
-    if (
-      packageName === "typescript" &&
-      typeof error === "object" &&
-      error !== null &&
-      "code" in error &&
-      error.code === "MODULE_NOT_FOUND"
-    ) {
-      const fallbackRequire = createRequire(import.meta.url)
-      packageJsonPath = fallbackRequire.resolve("typescript-legacy/package.json")
-      packageName = "typescript-legacy"
-    } else {
-      throw error
-    }
-  }
+  packageJsonPath = require.resolve(`${packageName}/package.json`)
 
   const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, "utf8")) as {
     version?: unknown
@@ -122,25 +94,6 @@ function resolveTypeScriptInstallation(
   }
 }
 
-function runLegacyTypecheck(
-  project: ResolvedTypecheckProjects,
-  installation: TypeScriptInstallation,
-): CompatibleTypecheckResult {
-  const typescript =
-    installation.packageName === "typescript" ? resolveTypeScript(project.cwd) : legacyTypeScript
-  const diagnostics = project.configPaths.flatMap((configPath) =>
-    runProjectTypecheck(configPath, project.cartridgeRoots, project.currentDirectory, typescript),
-  )
-  diagnostics.push(...validateHookRegistrations(project.cartridgeRoots))
-
-  return {
-    backend: "legacy",
-    diagnostics: diagnostics.map(normalizeLegacyDiagnostic),
-    formattedDiagnostics: formatDiagnostics(diagnostics, project.currentDirectory, typescript),
-    typescriptVersion: installation.version,
-  }
-}
-
 async function runNativeTypecheck(
   project: ResolvedTypecheckProjects,
   installation: TypeScriptInstallation,
@@ -150,7 +103,6 @@ async function runNativeTypecheck(
     importResolvedModule<NativeSyncModule>(require.resolve(`${installation.packageName}/sync`)),
     importResolvedModule<NativeFsModule>(require.resolve(`${installation.packageName}/fs`)),
   ])
-  const resolveSfccModule = createModuleResolver(project.cartridgeRoots)
   const { serverFS } = nativeFs
   const api = new sync.API({
     cwd: project.currentDirectory,
@@ -180,68 +132,20 @@ async function runNativeTypecheck(
     },
   })
   const nativeDiagnostics: NativeDiagnostic[] = []
+  let hookDiagnostics: CompatibleDiagnostic[] = []
 
   try {
     for (const configPath of project.configPaths) {
-      const parsedConfig = api.parseConfigFile(configPath)
-      parsedConfig.options.paths = {
-        ...parsedConfig.options.paths,
-        ...createSfccPaths(configPath, project.cartridgeRoots),
-      }
-      const fallbackModuleResolver = api.createModuleResolver(parsedConfig.options)
-      try {
-        const moduleResolver = api.createModuleResolver(parsedConfig.options, {
-          resolveModuleName: (moduleName, containingDirectory, resolutionMode, options) => {
-            const resolvedFileName = resolveSfccModule(moduleName, containingDirectory)
-            return (
-              (resolvedFileName ? { resolvedFileName } : undefined) ??
-              fallbackModuleResolver.resolveModuleName(
-                moduleName,
-                containingDirectory,
-                resolutionMode,
-                {
-                  snapshot: options.snapshot,
-                },
-              ).resolvedModule
-            )
-          },
-        })
-        try {
-          const program = api.createProgram(
-            withGeneratedTypeFiles(parsedConfig.fileNames, configPath, project.cartridgeRoots),
-            parsedConfig.options,
-            {
-              configFileParsingDiagnostics: parsedConfig.errors,
-              moduleResolver,
-              projectReferences: parsedConfig.projectReferences,
-            },
-          )
-
-          try {
-            nativeDiagnostics.push(
-              ...parsedConfig.errors,
-              ...program.getGlobalDiagnostics(),
-              ...program.getProgramDiagnostics(),
-              ...program.getSyntacticDiagnostics(),
-              ...program.getSemanticDiagnostics(),
-            )
-          } finally {
-            program.dispose()
-          }
-        } finally {
-          moduleResolver.dispose()
-        }
-      } finally {
-        fallbackModuleResolver.dispose()
-      }
+      nativeDiagnostics.push(...runNativeProjectTypecheck(api, configPath, project.cartridgeRoots))
     }
+    hookDiagnostics = validateHookRegistrations(project.cartridgeRoots, api)
   } finally {
     api.close()
   }
 
   const diagnostics = dedupeDiagnostics([
     ...nativeDiagnostics.map(normalizeNativeDiagnostic),
-    ...validateHookRegistrations(project.cartridgeRoots).map(normalizeLegacyDiagnostic),
+    ...hookDiagnostics,
   ])
 
   return {
@@ -288,23 +192,6 @@ function normalizeNativeDiagnostic(diagnostic: NativeDiagnostic): CompatibleDiag
     return [diagnostic.text, ...(diagnostic.messageChain ?? []).map(flattenNativeDiagnostic)].join(
       "\n",
     )
-  }
-}
-
-function normalizeLegacyDiagnostic(diagnostic: legacyTypeScript.Diagnostic): CompatibleDiagnostic {
-  const startPosition =
-    diagnostic.file && diagnostic.start !== undefined
-      ? diagnostic.file.getLineAndCharacterOfPosition(diagnostic.start)
-      : undefined
-
-  return {
-    category: diagnostic.category,
-    code: diagnostic.code,
-    fileName: diagnostic.file?.fileName,
-    length: diagnostic.length,
-    messageText: legacyTypeScript.flattenDiagnosticMessageText(diagnostic.messageText, "\n"),
-    start: diagnostic.start,
-    startPosition,
   }
 }
 

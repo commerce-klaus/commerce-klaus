@@ -1,3 +1,5 @@
+import type { Expression, Node, PropertyAssignment, PropertyName, SourceFile } from "typescript/ast"
+
 import {
   type HookRegistration,
   getHookRegistrationsFromDocument,
@@ -6,29 +8,65 @@ import {
 } from "@commerce-klaus/sfcc-module-resolver/hooks"
 import fs from "node:fs"
 import path from "node:path"
-import ts from "typescript-legacy"
+import { SyntaxKind } from "typescript/ast"
+import {
+  isArrayLiteralExpression,
+  isBinaryExpression,
+  isExpressionStatement,
+  isIdentifier,
+  isObjectLiteralExpression,
+  isPropertyAccessExpression,
+  isPropertyAssignment,
+  isShorthandPropertyAssignment,
+  isStringLiteral,
+} from "typescript/ast/is"
+import { DiagnosticCategory, type API } from "typescript/sync"
 
 const DIAGNOSTIC_CODE = 81001
 
-export function validateHookRegistrations(cartridgeRoots: string[]): ts.Diagnostic[] {
-  return cartridgeRoots.flatMap((cartridgeRoot) => validateCartridgeHooks(cartridgeRoot))
+export interface HookRegistrationDiagnostic {
+  category: number
+  code: number
+  fileName: string
+  length?: number
+  messageText: string
+  start?: number
+  startPosition?: {
+    line: number
+    character: number
+  }
 }
 
-function validateCartridgeHooks(cartridgeRoot: string): ts.Diagnostic[] {
+export function validateHookRegistrations(
+  cartridgeRoots: string[],
+  api: API,
+): HookRegistrationDiagnostic[] {
+  return cartridgeRoots.flatMap((cartridgeRoot) => validateCartridgeHooks(cartridgeRoot, api))
+}
+
+function validateCartridgeHooks(cartridgeRoot: string, api: API): HookRegistrationDiagnostic[] {
   const packagePath = path.join(cartridgeRoot, "package.json")
   if (!fs.existsSync(packagePath)) {
     return []
   }
 
-  const packageFile = readSourceFile(packagePath)
-  if (!packageFile) {
-    return [createDiagnostic(packagePath, "Could not read cartridge package.json.")]
+  let packageText: string
+  try {
+    packageText = fs.readFileSync(packagePath, "utf8")
+  } catch (error) {
+    if (isFileNotFoundError(error)) {
+      return [createDiagnostic(packagePath, "Could not read cartridge package.json.")]
+    }
+    throw error
   }
 
   let packageJson: { hooks?: unknown }
   try {
-    packageJson = JSON.parse(packageFile.text) as { hooks?: unknown }
-  } catch {
+    packageJson = JSON.parse(packageText) as { hooks?: unknown }
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) {
+      throw error
+    }
     return [createDiagnostic(packagePath, "Could not parse cartridge package.json.")]
   }
 
@@ -41,49 +79,40 @@ function validateCartridgeHooks(cartridgeRoot: string): ts.Diagnostic[] {
   }
 
   const hooksPath = path.resolve(cartridgeRoot, packageJson.hooks)
-  const hooksFile = readJsonSourceFile(hooksPath)
+  const hooksFile = readSourceFile(api, hooksPath)
   if (!hooksFile) {
     return [createDiagnostic(packagePath, `Could not find hooks file at ${packageJson.hooks}.`)]
   }
 
-  const parsedHooks = parseHooksDocument(hooksFile)
-  if ("diagnostic" in parsedHooks) {
-    return [parsedHooks.diagnostic]
-  }
-
-  const registrationNodes = getHookRegistrationNodes(hooksFile)
-
-  return parsedHooks.hooks.flatMap((registration, index) =>
-    validateHookRegistration(registration, hooksFile, registrationNodes[index]),
-  )
-}
-
-function parseHooksDocument(
-  hooksFile: ts.JsonSourceFile,
-): { hooks: HookRegistration[] } | { diagnostic: ts.Diagnostic } {
-  let document: unknown
   try {
-    document = JSON.parse(hooksFile.text)
-  } catch {
-    return { diagnostic: createDiagnostic(hooksFile.fileName, "Could not parse hooks.json.") }
-  }
-
-  const hooks = getHookRegistrationsFromDocument(document)
-  if (!hooks) {
-    return {
-      diagnostic: createDiagnostic(hooksFile.fileName, 'hooks.json must contain a "hooks" array.'),
+    let hooksDocument: unknown
+    try {
+      hooksDocument = JSON.parse(hooksFile.sourceFile.text)
+    } catch {
+      return [createDiagnostic(hooksPath, "Could not parse hooks.json.")]
     }
-  }
 
-  return { hooks }
+    const hooks = getHookRegistrationsFromDocument(hooksDocument)
+    if (!hooks) {
+      return [createDiagnostic(hooksPath, 'hooks.json must contain a "hooks" array.')]
+    }
+
+    const registrationNodes = getHookRegistrationNodes(hooksFile.sourceFile)
+    return hooks.flatMap((registration, index) =>
+      validateHookRegistration(registration, hooksFile.sourceFile, registrationNodes[index], api),
+    )
+  } finally {
+    hooksFile.dispose()
+  }
 }
 
 function validateHookRegistration(
   registration: HookRegistration,
-  hooksFile: ts.SourceFile,
-  registrationNode: ts.Node | undefined,
-): ts.Diagnostic[] {
-  const diagnostics: ts.Diagnostic[] = []
+  hooksFile: SourceFile,
+  registrationNode: Expression | undefined,
+  api: API,
+): HookRegistrationDiagnostic[] {
+  const diagnostics: HookRegistrationDiagnostic[] = []
   const methodName = getRequiredHookExportName(registration.name)
   const scriptPath = resolveHookScriptPath(path.dirname(hooksFile.fileName), registration.script)
 
@@ -98,27 +127,35 @@ function validateHookRegistration(
     return diagnostics
   }
 
-  const scriptFile = readSourceFile(scriptPath)
-  if (methodName && scriptFile && !hasStaticCommonJsExport(scriptFile, methodName)) {
-    diagnostics.push(
-      createDiagnostic(
-        scriptPath,
-        `Hook "${registration.name}" requires a static CommonJS export named "${methodName}".`,
-      ),
-    )
+  const scriptFile = readSourceFile(api, scriptPath)
+  if (!scriptFile) {
+    return diagnostics
+  }
+
+  try {
+    if (methodName && !hasStaticCommonJsExport(scriptFile.sourceFile, methodName)) {
+      diagnostics.push(
+        createDiagnostic(
+          scriptPath,
+          `Hook "${registration.name}" requires a static CommonJS export named "${methodName}".`,
+        ),
+      )
+    }
+  } finally {
+    scriptFile.dispose()
   }
 
   return diagnostics
 }
 
-function hasStaticCommonJsExport(scriptFile: ts.SourceFile, methodName: string): boolean {
+function hasStaticCommonJsExport(scriptFile: SourceFile, methodName: string): boolean {
   return scriptFile.statements.some((statement) => {
-    if (!ts.isExpressionStatement(statement) || !ts.isBinaryExpression(statement.expression)) {
+    if (!isExpressionStatement(statement) || !isBinaryExpression(statement.expression)) {
       return false
     }
 
     const { left, operatorToken, right } = statement.expression
-    if (operatorToken.kind !== ts.SyntaxKind.EqualsToken) {
+    if (operatorToken.kind !== SyntaxKind.EqualsToken) {
       return false
     }
 
@@ -130,75 +167,80 @@ function hasStaticCommonJsExport(scriptFile: ts.SourceFile, methodName: string):
   })
 }
 
-function isCommonJsExportProperty(left: ts.Expression, methodName: string): boolean {
-  if (!ts.isPropertyAccessExpression(left) || left.name.text !== methodName) {
+function isCommonJsExportProperty(left: Expression, methodName: string): boolean {
+  if (!isPropertyAccessExpression(left) || left.name.text !== methodName) {
     return false
   }
 
   return (
-    (ts.isIdentifier(left.expression) && left.expression.text === "exports") ||
+    (isIdentifier(left.expression) && left.expression.text === "exports") ||
     isModuleExports(left.expression)
   )
 }
 
-function isModuleExports(expression: ts.Expression): boolean {
+function isModuleExports(expression: Expression): boolean {
   return (
-    ts.isPropertyAccessExpression(expression) &&
-    ts.isIdentifier(expression.expression) &&
+    isPropertyAccessExpression(expression) &&
+    isIdentifier(expression.expression) &&
     expression.expression.text === "module" &&
     expression.name.text === "exports"
   )
 }
 
-function isObjectLiteralExport(expression: ts.Expression, methodName: string): boolean {
+function isObjectLiteralExport(expression: Expression, methodName: string): boolean {
   return (
-    ts.isObjectLiteralExpression(expression) &&
+    isObjectLiteralExpression(expression) &&
     expression.properties.some(
       (property) =>
-        (ts.isPropertyAssignment(property) || ts.isShorthandPropertyAssignment(property)) &&
+        (isPropertyAssignment(property) || isShorthandPropertyAssignment(property)) &&
         getPropertyNameText(property.name) === methodName,
     )
   )
 }
 
-function getPropertyNameText(name: ts.PropertyName): string | undefined {
-  return ts.isIdentifier(name) || ts.isStringLiteral(name) ? name.text : undefined
+function getPropertyNameText(name: PropertyName): string | undefined {
+  return isIdentifier(name) || isStringLiteral(name) ? name.text : undefined
 }
 
-function readSourceFile(filePath: string): ts.SourceFile | undefined {
-  const content = ts.sys.readFile(filePath)
-  return content === undefined
-    ? undefined
-    : ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest)
+function readSourceFile(api: API, filePath: string) {
+  try {
+    return api.createSourceFile(filePath, fs.readFileSync(filePath, "utf8"))
+  } catch (error) {
+    if (isFileNotFoundError(error)) {
+      return undefined
+    }
+    throw error
+  }
 }
 
-function readJsonSourceFile(filePath: string): ts.JsonSourceFile | undefined {
-  const content = ts.sys.readFile(filePath)
-  return content === undefined ? undefined : ts.parseJsonText(filePath, content)
-}
+function getHookRegistrationNodes(sourceFile: SourceFile): Expression[] {
+  const firstStatement = sourceFile.statements[0]
+  if (!firstStatement || !isExpressionStatement(firstStatement)) {
+    return []
+  }
 
-// Locates the AST node for each "hooks" array element so diagnostics can point at the specific entry.
-function getHookRegistrationNodes(hooksFile: ts.JsonSourceFile): ts.Expression[] {
-  const root = hooksFile.statements[0]?.expression
-  if (!root || !ts.isObjectLiteralExpression(root)) {
+  const root = firstStatement.expression
+  if (!isObjectLiteralExpression(root)) {
     return []
   }
 
   const hooksProperty = root.properties.find(
-    (property): property is ts.PropertyAssignment =>
-      ts.isPropertyAssignment(property) && getPropertyNameText(property.name) === "hooks",
+    (property): property is PropertyAssignment =>
+      isPropertyAssignment(property) && getPropertyNameText(property.name) === "hooks",
   )
 
-  return hooksProperty && ts.isArrayLiteralExpression(hooksProperty.initializer)
-    ? [...hooksProperty.initializer.elements]
-    : []
+  if (!hooksProperty || !isArrayLiteralExpression(hooksProperty.initializer)) {
+    return []
+  }
+
+  return [...hooksProperty.initializer.elements]
 }
 
-function createDiagnostic(filePath: string, messageText: string): ts.Diagnostic {
+function createDiagnostic(fileName: string, messageText: string): HookRegistrationDiagnostic {
   return {
-    category: ts.DiagnosticCategory.Error,
+    category: DiagnosticCategory.Error,
     code: DIAGNOSTIC_CODE,
-    file: readSourceFile(filePath),
+    fileName,
     messageText,
     start: 0,
     length: 0,
@@ -206,20 +248,36 @@ function createDiagnostic(filePath: string, messageText: string): ts.Diagnostic 
 }
 
 function createNodeDiagnostic(
-  hooksFile: ts.SourceFile,
-  node: ts.Node | undefined,
+  sourceFile: SourceFile,
+  node: Node | undefined,
   messageText: string,
-): ts.Diagnostic {
+): HookRegistrationDiagnostic {
   if (!node) {
-    return createDiagnostic(hooksFile.fileName, messageText)
+    return createDiagnostic(sourceFile.fileName, messageText)
   }
 
+  const start = node.getStart(sourceFile)
+  const position = sourceFile.getLineAndCharacterOfPosition(start)
+
   return {
-    category: ts.DiagnosticCategory.Error,
+    category: DiagnosticCategory.Error,
     code: DIAGNOSTIC_CODE,
-    file: hooksFile,
+    fileName: sourceFile.fileName,
     messageText,
-    start: node.getStart(hooksFile),
-    length: node.getWidth(hooksFile),
+    start,
+    length: node.getWidth(sourceFile),
+    startPosition: {
+      line: position.line,
+      character: position.character,
+    },
   }
+}
+
+function isFileNotFoundError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error.code === "ENOENT" || error.code === "ENOTDIR")
+  )
 }

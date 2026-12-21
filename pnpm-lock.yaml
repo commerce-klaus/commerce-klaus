@@ -237,12 +237,6 @@ catalogs:
     typescript:
       specifier: npm:@typescript/typescript6@^6.0.2
       version: 6.0.2
-    typescript-7:
-      specifier: npm:typescript@7.1.2
-      version: 7.1.2
-    typescript-legacy:
-      specifier: npm:@typescript/typescript6@^6.0.2
-      version: 6.0.2
     vite:
       specifier: npm:@voidzero-dev/vite-plus-core@latest
       version: 8.4.4001
@@ -593,23 +587,17 @@ importers:
         version: 5.1.18
       '@salesforce/b2c-cli':
         specifier: '>=1.18.0'
-        version: 2.17.0(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(bare-buffer@3.7.4)(supports-color@8.1.1)
-      typescript-legacy:
-        specifier: 'catalog:'
-        version: '@typescript/typescript6@6.0.2'
+        version: 2.17.0(@types/node@26.6.12)(bare-buffer@3.7.4)(supports-color@8.1.1)(typescript@7.1.2)
     devDependencies:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
       typescript:
-        specifier: 'catalog:'
-        version: '@typescript/typescript6@6.0.2'
-      typescript-7:
-        specifier: 'catalog:'
-        version: typescript@7.1.2
+        specifier: npm:typescript@^7.1.2
+        version: 7.1.2
       vite-plus:
         specifier: 'catalog:'
-        version: 1.11.1(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(jiti@2.7.0)(yaml@2.9.1))(jiti@2.7.0)(vitest@5.1.2)(yaml@2.9.1)
+        version: 1.11.1(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))(jiti@2.7.0)(typescript@7.1.2)(vitest@5.1.2)(yaml@2.9.1)
 
   packages/vite-plugin-sfcc-modules:
     dependencies:
@@ -5849,7 +5837,7 @@ snapshots:
 
   '@rolldown/pluginutils@1.1.2': {}
 
-  '@salesforce/b2c-cli@2.17.0(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(bare-buffer@3.7.4)(supports-color@8.1.1)':
+  '@salesforce/b2c-cli@2.17.0(@types/node@26.6.12)(bare-buffer@3.7.4)(supports-color@8.1.1)(typescript@7.1.2)':
     dependencies:
       '@inquirer/prompts': 8.2.0(@types/node@26.6.12)
       '@oclif/core': 5.1.15
@@ -5859,7 +5847,7 @@ snapshots:
       '@oclif/plugin-plugins': 7.0.18(supports-color@8.1.1)
       '@oclif/plugin-version': 3.0.11
       '@oclif/plugin-warn-if-update-available': 4.0.5(supports-color@8.1.1)
-      '@salesforce/b2c-tooling-sdk': 2.18.0(@oclif/core@5.1.15)(@typescript/typescript6@6.0.2)(bare-buffer@3.7.4)
+      '@salesforce/b2c-tooling-sdk': 2.18.0(@oclif/core@5.1.15)(bare-buffer@3.7.4)(typescript@7.1.2)
       cliui: 9.0.1
       glob: 14.0.6
       marked: 15.0.12
@@ -5897,7 +5885,7 @@ snapshots:
       - supports-color
       - typescript
 
-  '@salesforce/b2c-tooling-sdk@2.18.0(@oclif/core@5.1.15)(@typescript/typescript6@6.0.2)(bare-buffer@3.7.4)':
+  '@salesforce/b2c-tooling-sdk@2.18.0(@oclif/core@5.1.15)(bare-buffer@3.7.4)(typescript@7.1.2)':
     dependencies:
       '@earendil-works/pi-codemode': 1.5.2
       '@vscode/debugadapter': 1.68.0
@@ -5908,7 +5896,7 @@ snapshots:
       eslint-visitor-keys: 4.2.1
       espree: 10.4.0
       glob: 14.0.6
-      i18next: 26.7.2(@typescript/typescript6@6.0.2)
+      i18next: 26.7.2(typescript@7.1.2)
       jiti: 2.6.1
       js-yaml: 4.3.2
       jsonschema: 1.5.0
@@ -7527,6 +7515,10 @@ snapshots:
   i18next@26.7.2(@typescript/typescript6@6.0.2):
     optionalDependencies:
       typescript: '@typescript/typescript6@6.0.2'
+
+  i18next@26.7.2(typescript@7.1.2):
+    optionalDependencies:
+      typescript: 7.1.2
 
   iconv-lite@0.7.3:
     dependencies:
