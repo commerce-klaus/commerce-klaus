@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.2
+
+### Patch Changes
+
+- f8ac6be: Preserve configured TypeScript `paths` mappings during TypeScript 7.1 cartridge checks, and require stable TypeScript 7.1 or newer.
+
 ## 1.8.1
 
 ### Patch Changes
