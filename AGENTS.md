@@ -265,6 +265,10 @@ and process globals between tests because Vitest workers are reused.
 - VitePress navigation is maintained manually. When adding or moving docs,
   update `docs/.vitepress/config.ts`; add blog posts to both
   `docs/blog/index.md` and the Blog sidebar.
+- Keep current product documentation at `/` and register immutable
+  compatibility snapshots in `docs/.vitepress/doc-versions.ts`. Build each
+  snapshot from its source Git ref with `vp run docs:build`; keep these labels
+  independent from individual package SemVer.
 - Use `docs/_partials` for identical cross-page explanations and maintenance
   blocks with one shared contract. Keep contextual package guidance on its
   owning page, and do not create one partial per package merely to avoid
