@@ -194,10 +194,10 @@ catalogs:
       version: 5.1.18
     '@salesforce/b2c-cli':
       specifier: ^2.0.0
-      version: 2.18.0
+      version: 2.19.0
     '@salesforce/b2c-tooling-sdk':
       specifier: ^2.18.0
-      version: 2.19.0
+      version: 2.20.0
     '@types/node':
       specifier: ^26.0.0
       version: 26.6.12
@@ -307,7 +307,7 @@ importers:
         version: 10.0.1(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))
       '@salesforce/b2c-cli':
         specifier: 'catalog:'
-        version: 2.18.0(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(bare-buffer@3.7.4)(supports-color@8.1.1)
+        version: 2.19.0(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(bare-buffer@3.7.4)(supports-color@8.1.1)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -355,7 +355,7 @@ importers:
         version: link:../../packages/vite-plugin-sfcc-modules
       '@salesforce/b2c-cli':
         specifier: 'catalog:'
-        version: 2.18.0(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(bare-buffer@3.7.4)(supports-color@8.1.1)
+        version: 2.19.0(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(bare-buffer@3.7.4)(supports-color@8.1.1)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -395,7 +395,7 @@ importers:
         version: 5.1.18
       '@salesforce/b2c-cli':
         specifier: 'catalog:'
-        version: 2.18.0(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(bare-buffer@3.7.4)(supports-color@8.1.1)
+        version: 2.19.0(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(bare-buffer@3.7.4)(supports-color@8.1.1)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -515,7 +515,7 @@ importers:
         version: link:../config
       '@salesforce/b2c-tooling-sdk':
         specifier: 'catalog:'
-        version: 2.19.0(@oclif/core@5.1.18)(@typescript/typescript6@6.0.2)(bare-buffer@3.7.4)
+        version: 2.20.0(@oclif/core@5.1.18)(@typescript/typescript6@6.0.2)(bare-buffer@3.7.4)
       acorn:
         specifier: 'catalog:'
         version: 8.19.2
@@ -593,7 +593,7 @@ importers:
         version: 5.1.18
       '@salesforce/b2c-cli':
         specifier: '>=1.18.0'
-        version: 2.17.0(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(bare-buffer@3.7.4)(supports-color@8.1.1)
+        version: 2.19.0(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(bare-buffer@3.7.4)(supports-color@8.1.1)
       typescript-legacy:
         specifier: 'catalog:'
         version: '@typescript/typescript6@6.0.2'
@@ -1114,15 +1114,6 @@ packages:
       '@types/node':
         optional: true
 
-  '@inquirer/prompts@8.2.0':
-    resolution: {integrity: sha512-rqTzOprAj55a27jctS3vhvDDJzYXsr33WXTjODgVOru21NvBo9yIgLIAf7SBdSV0WERVly3dR6TWyp7ZHkvKFA==}
-    engines: {node: '>=23.5.0 || ^22.13.0 || ^21.7.0 || ^20.12.0'}
-    peerDependencies:
-      '@types/node': '>=18'
-    peerDependenciesMeta:
-      '@types/node':
-        optional: true
-
   '@inquirer/prompts@8.2.1':
     resolution: {integrity: sha512-76knJFW2oXdI6If5YRmEoT5u7l+QroXYrMiINFcb97LsyECgsbO9m6iWlPuhBtaFgNITPHQCk3wbex38q8gsjg==}
     engines: {node: '>=23.5.0 || ^22.13.0 || ^21.7.0 || ^20.12.0'}
@@ -1496,10 +1487,6 @@ packages:
   '@nodable/entities@3.1.0':
     resolution: {integrity: sha512-LsS/DjHr+uDM647Gru/cA8+J3a3HfhttwCKLyuoyN7yXTFCxKBtSgMQBvrW9yNPa2/zDRUNuGPaH5QUFoa4arQ==}
 
-  '@oclif/core@5.1.15':
-    resolution: {integrity: sha512-Zf0yyME+Nsw32WAIBqkUz26dmLKRnE0yfDpvZnAH2XBdw+tONV1k7ZtHTWDhFTRZ2ZqpbPkxSmnE4zCaDrx79w==}
-    engines: {node: '>=22.0.0'}
-
   '@oclif/core@5.1.17':
     resolution: {integrity: sha512-1uljF/F9RWNe1ZM+KKTUzIGmLmfhrfMFw39ZV6OFKKGRIil9HavTlbknhyOw63lGWxdwgEnlcVJlJqF/g9CJ0Q==}
     engines: {node: '>=22.0.0'}
@@ -1512,10 +1499,6 @@ packages:
     resolution: {integrity: sha512-TCdtU3jMG2OJPTIUu9a4qpG/CW6t0ymbk4/GdLfc/o2455AhdYJphIaIpNe772xFhcqceVDg1kWUB5lacDaw2w==}
     engines: {node: '>=22.0.0'}
 
-  '@oclif/plugin-help@7.0.10':
-    resolution: {integrity: sha512-MinKzVlVMkggwECYLxZ4ppl/Yb8lm1Ge1In7FU/yuA1LyEXrE3pT1d2LT+3nZfhklo25qO4hczJykEMM4C5/Vw==}
-    engines: {node: '>=22.0.0'}
-
   '@oclif/plugin-help@7.0.12':
     resolution: {integrity: sha512-7yCVyj58hBbqiZWXnUBu3PoIKTSZc7rD7941+nqxZiRnrbPcb1hWaTZ/KjtlH6cFhp5SxUtoWjC/AmU3gIBCBg==}
     engines: {node: '>=22.0.0'}
@@ -1524,16 +1507,8 @@ packages:
     resolution: {integrity: sha512-i1SKG/rnCx/uy2YYzo3mthouiV5sFC+LXbudwRbjDgHEY87uSGPQG02kRYuge5s5XDmn0c8FOqzu6IVbx1aV5w==}
     engines: {node: '>=22.0.0'}
 
-  '@oclif/plugin-plugins@7.0.18':
-    resolution: {integrity: sha512-HctoE7bmLlniMigNEuO5BDzsgsa4WqU0YPeTgqyD7VtQfjarXoCEjJg7Ca7ERUlPu2Rv4Z+I4i8QibT2yYqQiQ==}
-    engines: {node: '>=22.0.0'}
-
   '@oclif/plugin-plugins@7.0.20':
     resolution: {integrity: sha512-dJfR++8jGDLfRNwAoofBRICbxdMxvjntsI5aG9TxEXuxHCuX6GgjmdROg7n3JAS9vfRjAH4bVh2koGu6oBUNhQ==}
-    engines: {node: '>=22.0.0'}
-
-  '@oclif/plugin-version@3.0.11':
-    resolution: {integrity: sha512-yy4+3Yzua2a6fCSjwAmDbmORjGvVAZmbp1DgBvxdGSMHCWp5YUPKCthfc2zsBVAh4MtGTO7hn4uUEuxmXZ+OLw==}
     engines: {node: '>=22.0.0'}
 
   '@oclif/plugin-version@3.0.13':
@@ -1976,30 +1951,13 @@ packages:
   '@rolldown/pluginutils@1.1.2':
     resolution: {integrity: sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==}
 
-  '@salesforce/b2c-cli@2.17.0':
-    resolution: {integrity: sha512-KRguaqTyYUzbPpJRKty2KfMdPslno+DacTrMAhCg0r+HcxwKfI1JKXx+lVLOucvx31TOfIsAAEEnMq09xzeUbA==}
+  '@salesforce/b2c-cli@2.19.0':
+    resolution: {integrity: sha512-hf8Dn4Xk74TRoY9jws69Hb3Z5kNfC4QaeR3xISwLTQm8cohhFMESVd1NCZL6dY4BvHyzK/Z3TOt4Fh8vv7RFXw==}
     engines: {node: '>=22.19.0'}
     hasBin: true
 
-  '@salesforce/b2c-cli@2.18.0':
-    resolution: {integrity: sha512-A4Sh+19hMUs2gbCZnfzLiq3tf7osN5xmG1XgQgS4jRcHYzN0m0/kZ/50SqysPQw9/xuPF7tex0noCpLaCN+yKA==}
-    engines: {node: '>=22.19.0'}
-    hasBin: true
-
-  '@salesforce/b2c-tooling-sdk@2.18.0':
-    resolution: {integrity: sha512-9xeVdkBoAMWRxKhyCvfP0HMryKlpOBT01kU1GSuIDv9mOxPI2WNng9s3gzVsbaPui83h9XfUpMbc9H60WE2+Ng==}
-    engines: {node: '>=22.19.0'}
-    peerDependencies:
-      '@oclif/core': ^4 || ^5
-    peerDependenciesMeta:
-      '@oclif/core':
-        optional: true
-    bundledDependencies:
-      - '@salesforce/b2c-agent-plugins'
-      - '@salesforce/b2c-api-schemas'
-
-  '@salesforce/b2c-tooling-sdk@2.19.0':
-    resolution: {integrity: sha512-6Ivtes1qXvy224clwPROJBq2csfw/URQNsXeHipYJIpT6DD7FclueDr7KuaHf7lkPl+xorxMVG+KZSEuUS6sqw==}
+  '@salesforce/b2c-tooling-sdk@2.20.0':
+    resolution: {integrity: sha512-ashwdK2+QIIBx365suJATbbMf/vnflvZ1KXmA95QCP7oPJhWRXt3oXVe5Tn9n1xn8yzqeS3xc26zLLLkx1gfvA==}
     engines: {node: '>=22.19.0'}
     peerDependencies:
       '@oclif/core': ^4 || ^5
@@ -3245,9 +3203,6 @@ packages:
   extend@3.0.2:
     resolution: {integrity: sha512-fjquC59cD7CyW6urNXK0FBufkZcoiGG80wTuPujX590cB5Ttln20E2UB4S/WARVqhXffZl2LNgS+gQdPIIim/g==}
 
-  fast-copy@3.1.0:
-    resolution: {integrity: sha512-IuCOCDFM1F/s4LtG7Bjr3yUUwPHybyhqN74xk2cMYoP51vVeErMy8+6HGFchi/+45lW8uzhs6lBeEqks2GWt6A==}
-
   fast-copy@4.3.6:
     resolution: {integrity: sha512-UDQSUJ1QUNrRawylqk5DRqWXl32Qb+ZtyWbbefQBTrIeX3MoqPkxEFEyfHu24+dCof2BOYJBdYCRywwHqx2/sg==}
 
@@ -3362,10 +3317,6 @@ packages:
   glob-parent@6.0.2:
     resolution: {integrity: sha512-XxwI8EOhVQgWp6iDL+3b0r86f4d6AX6zSU55HfB4ydCEuXLXc5FcYeOu+nnGftS4TEju/11rt4KJPTMgbfmv4A==}
     engines: {node: '>=10.13.0'}
-
-  glob@14.0.6:
-    resolution: {integrity: sha512-OwXjVP2svY5EyLY75Vek96C8qK43gqrt4xsZ+qSILdnaEiJPXkd62mcfUSNx/TQErQRdu5uM5kF67sfONragKw==}
-    engines: {node: 18 || 20 || >=22}
 
   glob@14.0.7:
     resolution: {integrity: sha512-ob8P0VbyEjcLG2ycNYmzYhZj65kkcN5b7tt5moGhTq3rkXtuU8MB+i0GIzPtLnSHVF2DkK4M+nQRojDvsOGVJw==}
@@ -3559,10 +3510,6 @@ packages:
     resolution: {integrity: sha512-QsPdBRWuIiRWy9ig+QjZEKaDTc89F1q8fvfiT2ZKPEm0iZbIxsL3zeivFQY0qyGNIartbFz2UEm8RGgMU5mVBQ==}
     hasBin: true
 
-  js-yaml@4.3.2:
-    resolution: {integrity: sha512-SFNOvSJ+Dgf/9An904Yx+CgSlIPCkIpao4qo51lpee25TIRejdH3rhR4EZMGoNx3/TP3O+wzWuiTFl4sqbltzA==}
-    hasBin: true
-
   js-yaml@4.3.3:
     resolution: {integrity: sha512-Ba8qCsNXxvfnGJyExbqwstn5IFwq8XC2HkzWmJasttDy0B+wDPhZ6CfwcSpSUcgjChic8VBPQG0yumFhofT0rQ==}
     hasBin: true
@@ -3604,9 +3551,6 @@ packages:
   jsx-ast-utils-x@0.1.0:
     resolution: {integrity: sha512-eQQBjBnsVtGacsG9uJNB8qOr3yA8rga4wAaGG1qRcBzSIvfhERLrWxMAM1hp5fcS6Abo8M4+bUBTekYR0qTPQw==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
-
-  jszip@3.10.1:
-    resolution: {integrity: sha512-xXDvecyTpGLrqFrvkrUSoxxfJI5AH7U8zxxtVclpsUtMCq4JQ290LY8AW5c7Ggnr/Y/oK+bQMbqK2qmtk3pN4g==}
 
   jszip@3.10.2:
     resolution: {integrity: sha512-3l+rb15IOWtUhU0H5MFqES/T6Kh7abYwjosBey/vD6hDt8zoEffkSC5Ws5SGtgVw3gBx2NEbhTeSW1+kWkpyTQ==}
@@ -3756,13 +3700,6 @@ packages:
     resolution: {integrity: sha512-MqIQVVkz+uGEHi3TsHx/czcxxCbRIL7sv5K5DnYw/tI+apY54IbPefV/cmgxp6LoJSEx/TqcHdLs/298afG5QQ==}
     engines: {node: '>=6'}
 
-  marked-terminal@7.3.0:
-    resolution: {integrity: sha512-t4rBvPsHc57uE/2nJOLmMbZCQ4tgAccAED3ngXQqW6g+TxA488JzJ+FK3lQkzBQOI1mRV/r/Kq+1ZlJ4D0owQw==}
-    engines: {node: '>=16.0.0'}
-    deprecated: Contains a bug, please upgrade to 7.3.1
-    peerDependencies:
-      marked: '>=1 <16'
-
   marked-terminal@7.3.1:
     resolution: {integrity: sha512-B1eKs5mRiacjHHMlex1zn0zkVomz2/KWjD/dyA8WRQTXk2d15OzVjiK/iuPfvDFB27Gvr8p/u6MYgU0NY/O45w==}
     engines: {node: '>=16.0.0'}
@@ -3882,10 +3819,6 @@ packages:
 
   minimatch@11.0.12:
     resolution: {integrity: sha512-dGyog28vhmnAFXZovYZ1g2HRZoWBXiVSkNSttBGkPU/1u33JN7ZX/iY+xsXbrDcTkkFfeG9kLrJ89IuHZvoxRg==}
-    engines: {node: 20 || >=22}
-
-  minimatch@11.0.9:
-    resolution: {integrity: sha512-KCFkfyjqerNlSstjlhIGNXIKZGA/6O4V4RlhZ+Dsr621SPPw0mzlypE9D9ZOoPiVefHID+j7/XuMMlqfD/F60Q==}
     engines: {node: 20 || >=22}
 
   minimatch@5.1.9:
@@ -4050,16 +3983,9 @@ packages:
   oniguruma-to-es@4.3.6:
     resolution: {integrity: sha512-csuQ9x3Yr0cEIs/Zgx/OEt9iBw9vqIunAPQkx19R/fiMq2oGVTgcMqO/V3Ybqefr1TBvosI6jU539ksaBULJyA==}
 
-  open@11.0.0:
-    resolution: {integrity: sha512-smsWv2LzFjP03xmvFoJ331ss6h+jixfA4UUV/Bsiyuu4YJPfN+FIQGOIiv4w9/+MoHkfkJ22UIaQWRVFRfH6Vw==}
-    engines: {node: '>=20'}
-
   open@11.0.4:
     resolution: {integrity: sha512-++Zlftm0kVLPmzC06t6epuWmcRMDbI4z5P3NNX979WA/k23+NtSOynEGzsVfZwguKw2mi5umVgnBlJQMwRz4Pg==}
     engines: {node: '>=20'}
-
-  openapi-fetch@0.15.0:
-    resolution: {integrity: sha512-OjQUdi61WO4HYhr9+byCPMj0+bgste/LtSBEcV6FzDdONTs7x0fWn8/ndoYwzqCsKWIxEZwo4FN/TG1c1rI8IQ==}
 
   openapi-fetch@0.15.2:
     resolution: {integrity: sha512-rdYTzUmSsJevmNqg7fwUVGuKc2Gfb9h6ph74EVPkPfIGJaZTfqdIbJahtbJ3qg1LKinln30hqZniLnKpH0RJBg==}
@@ -4175,15 +4101,8 @@ packages:
     resolution: {integrity: sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==}
     engines: {node: '>=12'}
 
-  pino-abstract-transport@2.0.0:
-    resolution: {integrity: sha512-F63x5tizV6WCh4R6RHyi2Ml+M70DNRXt/+HANowMflpgGFMAym/VKm6G7ZOQRjqN7XbGxK1Lg9t6ZrtzOaivMw==}
-
   pino-abstract-transport@3.0.0:
     resolution: {integrity: sha512-wlfUczU+n7Hy/Ha5j9a/gZNy7We5+cXp8YL+X+PG8S0KXxw7n/JXA3c46Y0zQznIJ83URJiwy7Lh56WLokNuxg==}
-
-  pino-pretty@13.1.2:
-    resolution: {integrity: sha512-3cN0tCakkT4f3zo9RXDIhy6GTvtYD6bK4CRBLN9j3E/ePqN1tugAXD5rGVfoChW6s0hiek+eyYlLNqc/BG7vBQ==}
-    hasBin: true
 
   pino-pretty@13.1.3:
     resolution: {integrity: sha512-ttXRkkOz6WWC95KeY9+xxWL6AtImwbyMHrL1mSwqwW9u+vLp/WIElvHvCSDg0xO/Dzrggz1zv3rN5ovTRVowKg==}
@@ -4191,10 +4110,6 @@ packages:
 
   pino-std-serializers@7.1.0:
     resolution: {integrity: sha512-BndPH67/JxGExRgiX1dX0w1FvZck5Wa4aal9198SrRhZjH3GxKQUKIBnYJTdj2HDN3UQAS06HlfcSbQj2OHmaw==}
-
-  pino@10.1.0:
-    resolution: {integrity: sha512-0zZC2ygfdqvqK8zJIr1e+wT1T/L+LF6qvqvbzEQ6tiMAoTqEVK9a1K3YRu8HEUvGEvNqZyPJTtb2sNIoTkB83w==}
-    hasBin: true
 
   pino@10.1.1:
     resolution: {integrity: sha512-3qqVfpJtRQUCAOs4rTOEwLH6mwJJ/CSAlbis8fKOiMzTtXh0HN/VLsn3UWVTJ7U8DsWmxeNon2IpGb+wORXH4g==}
@@ -4486,9 +4401,6 @@ packages:
   tabbable@6.5.3:
     resolution: {integrity: sha512-j4SIctxVKG30ZFqT+NETm1f6NS5fiE6WGCXvwvwnUTKB1GptoRzY1oHbBroG2B7aAalbCOVwXZouUXqgbwnEAQ==}
 
-  tar-fs@3.1.2:
-    resolution: {integrity: sha512-QGxxTxxyleAdyM3kpFs14ymbYmNFrfY+pHj7Z8FgtbZ7w2//VAgLMac7sT6nRpIHjppXO2AwwEOg0bPFVRcmXw==}
-
   tar-fs@3.1.4:
     resolution: {integrity: sha512-S0lrlrJkynj6otwBGsd+1YHWvbgac42+LeHavSzgokehNdiRg1D4eGFDi1cceiG1fQlSTnnss+agdRQl5Bb1DA==}
 
@@ -4507,9 +4419,6 @@ packages:
 
   thenify@3.3.1:
     resolution: {integrity: sha512-RVZSIV5IG10Hk3enotrhvz0T9em6cyHBLkH/YAZuKqd8hRkKhSfCGIcP2KUY0EPxndzANBmNllzWPwak+bheSw==}
-
-  thread-stream@3.2.0:
-    resolution: {integrity: sha512-zLBvqpwr4Esa0kRjcrzGU6zL25lePWaCLMx0RQFrmteozIfeNdaMLpG5U7PeHzvlFkAWaRKA9/KVW4F60iB+qw==}
 
   thread-stream@4.2.1:
     resolution: {integrity: sha512-Stg6edJXC/6/xqGwSXwFokrUhChJ18amEjpKH89WrQQ0oVFDF+pUUcTpiwWhFUrE89Vf16FBOlwhaw+lescxMQ==}
@@ -4589,10 +4498,6 @@ packages:
 
   undici-types@8.9.0:
     resolution: {integrity: sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==}
-
-  undici@7.30.1:
-    resolution: {integrity: sha512-03KrMbjIFDWQR5RNPrSw3bd1r12JpyFQl9/yxjUbJtqkjmllqC5lFjZh6ujeuJCKr8EOQvRW872Oy/az+nLYxg==}
-    engines: {node: '>=20.18.1'}
 
   undici@7.30.5:
     resolution: {integrity: sha512-i3Q7zyqV+qOwVSWUtILr0mXTQt0oUevFobbyCKiQ2MZKgYufbel4+RtdTcfvFt89g0kIaLkTzuYsNZNrUNnwHA==}
@@ -4793,10 +4698,6 @@ packages:
         optional: true
       utf-8-validate:
         optional: true
-
-  wsl-utils@0.3.1:
-    resolution: {integrity: sha512-g/eziiSUNBSsdDJtCLB8bdYEUMj4jR7AGeUo96p/3dTafgjHhpF4RiCFPiRILwjQoDXx5MqkBr4fwWtR3Ky4Wg==}
-    engines: {node: '>=20'}
 
   wsl-utils@0.4.0:
     resolution: {integrity: sha512-9YmF+2sFEd+T7TkwlmE337F0IVzfDvDknhtpBQxxXzEOfgPphGlFYpyx0cTuCIFj8/p+sqwBYAeGxOMNSzPPDA==}
@@ -5374,21 +5275,6 @@ snapshots:
     optionalDependencies:
       '@types/node': 26.6.12
 
-  '@inquirer/prompts@8.2.0(@types/node@26.6.12)':
-    dependencies:
-      '@inquirer/checkbox': 5.3.2(@types/node@26.6.12)
-      '@inquirer/confirm': 6.4.2(@types/node@26.6.12)
-      '@inquirer/editor': 5.5.1(@types/node@26.6.12)
-      '@inquirer/expand': 5.2.2(@types/node@26.6.12)
-      '@inquirer/input': 5.2.2(@types/node@26.6.12)
-      '@inquirer/number': 4.3.2(@types/node@26.6.12)
-      '@inquirer/password': 5.3.2(@types/node@26.6.12)
-      '@inquirer/rawlist': 5.4.2(@types/node@26.6.12)
-      '@inquirer/search': 4.4.2(@types/node@26.6.12)
-      '@inquirer/select': 5.3.2(@types/node@26.6.12)
-    optionalDependencies:
-      '@types/node': 26.6.12
-
   '@inquirer/prompts@8.2.1(@types/node@26.6.12)':
     dependencies:
       '@inquirer/checkbox': 5.3.2(@types/node@26.6.12)
@@ -5684,27 +5570,6 @@ snapshots:
 
   '@nodable/entities@3.1.0': {}
 
-  '@oclif/core@5.1.15':
-    dependencies:
-      ansi-escapes: 4.3.2
-      ansis: 3.17.0
-      clean-stack: 3.0.1
-      cli-spinners: 2.9.2
-      debug: 4.4.3(supports-color@8.1.1)
-      ejs: 6.0.1
-      get-package-type: 0.1.0
-      indent-string: 4.0.0
-      lilconfig: 3.1.5
-      minimatch: 11.0.12
-      semver: 7.8.6
-      string-width: 4.2.3
-      supports-color: 8.1.1
-      tinyglobby: 0.2.17
-      widest-line: 3.1.0
-      wordwrap: 1.0.0
-      wrap-ansi: 7.0.0
-      wsl-utils: 0.4.0
-
   '@oclif/core@5.1.17':
     dependencies:
       ansi-escapes: 4.3.2
@@ -5756,10 +5621,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@oclif/plugin-help@7.0.10':
-    dependencies:
-      '@oclif/core': 5.1.18
-
   '@oclif/plugin-help@7.0.12':
     dependencies:
       '@oclif/core': 5.1.17
@@ -5772,22 +5633,6 @@ snapshots:
       fast-levenshtein: 3.0.0
     transitivePeerDependencies:
       - '@types/node'
-
-  '@oclif/plugin-plugins@7.0.18(supports-color@8.1.1)':
-    dependencies:
-      '@oclif/core': 5.1.18
-      ansis: 3.17.0
-      debug: 4.4.3(supports-color@8.1.1)
-      npm: 11.21.3
-      npm-package-arg: 11.0.3
-      npm-run-path: 5.3.0
-      object-treeify: 4.0.1
-      semver: 7.8.6
-      validate-npm-package-name: 5.0.1
-      which: 4.0.0
-      yarn: 1.22.22
-    transitivePeerDependencies:
-      - supports-color
 
   '@oclif/plugin-plugins@7.0.20(supports-color@8.1.1)':
     dependencies:
@@ -5804,12 +5649,6 @@ snapshots:
       yarn: 1.22.22
     transitivePeerDependencies:
       - supports-color
-
-  '@oclif/plugin-version@3.0.11':
-    dependencies:
-      '@oclif/core': 5.1.18
-      ansis: 3.17.0
-      which: 4.0.0
 
   '@oclif/plugin-version@3.0.13':
     dependencies:
@@ -6049,31 +5888,7 @@ snapshots:
 
   '@rolldown/pluginutils@1.1.2': {}
 
-  '@salesforce/b2c-cli@2.17.0(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(bare-buffer@3.7.4)(supports-color@8.1.1)':
-    dependencies:
-      '@inquirer/prompts': 8.2.0(@types/node@26.6.12)
-      '@oclif/core': 5.1.15
-      '@oclif/plugin-autocomplete': 4.0.6(supports-color@8.1.1)
-      '@oclif/plugin-help': 7.0.10
-      '@oclif/plugin-not-found': 4.0.7(@types/node@26.6.12)
-      '@oclif/plugin-plugins': 7.0.18(supports-color@8.1.1)
-      '@oclif/plugin-version': 3.0.11
-      '@oclif/plugin-warn-if-update-available': 4.0.5(supports-color@8.1.1)
-      '@salesforce/b2c-tooling-sdk': 2.18.0(@oclif/core@5.1.15)(@typescript/typescript6@6.0.2)(bare-buffer@3.7.4)
-      cliui: 9.0.1
-      glob: 14.0.6
-      marked: 15.0.12
-      marked-terminal: 7.3.0(marked@15.0.12)
-      open: 11.0.0
-    transitivePeerDependencies:
-      - '@types/node'
-      - bare-abort-controller
-      - bare-buffer
-      - react-native-b4a
-      - supports-color
-      - typescript
-
-  '@salesforce/b2c-cli@2.18.0(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(bare-buffer@3.7.4)(supports-color@8.1.1)':
+  '@salesforce/b2c-cli@2.19.0(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(bare-buffer@3.7.4)(supports-color@8.1.1)':
     dependencies:
       '@inquirer/prompts': 8.2.1(@types/node@26.6.12)
       '@oclif/core': 5.1.17
@@ -6083,7 +5898,7 @@ snapshots:
       '@oclif/plugin-plugins': 7.0.20(supports-color@8.1.1)
       '@oclif/plugin-version': 3.0.13
       '@oclif/plugin-warn-if-update-available': 4.0.5(supports-color@8.1.1)
-      '@salesforce/b2c-tooling-sdk': 2.19.0(@oclif/core@5.1.17)(@typescript/typescript6@6.0.2)(bare-buffer@3.7.4)
+      '@salesforce/b2c-tooling-sdk': 2.20.0(@oclif/core@5.1.17)(@typescript/typescript6@6.0.2)(bare-buffer@3.7.4)
       cliui: 9.0.1
       glob: 14.0.7
       marked: 15.0.12
@@ -6097,43 +5912,7 @@ snapshots:
       - supports-color
       - typescript
 
-  '@salesforce/b2c-tooling-sdk@2.18.0(@oclif/core@5.1.15)(@typescript/typescript6@6.0.2)(bare-buffer@3.7.4)':
-    dependencies:
-      '@earendil-works/pi-codemode': 1.5.2
-      '@vscode/debugadapter': 1.68.0
-      chokidar: 5.0.0
-      cliui: 9.0.1
-      ejs: 3.1.10
-      eslint-scope: 8.4.0
-      eslint-visitor-keys: 4.2.1
-      espree: 10.4.0
-      glob: 14.0.6
-      i18next: 26.7.2(@typescript/typescript6@6.0.2)
-      jiti: 2.6.1
-      js-yaml: 4.3.2
-      jsonschema: 1.5.0
-      jszip: 3.10.1
-      minimatch: 11.0.9
-      minisearch: 7.2.0
-      node-forge: 1.4.4
-      open: 11.0.0
-      openapi-fetch: 0.15.0
-      pino: 10.1.0
-      pino-pretty: 13.1.2
-      protobufjs: 7.6.6
-      sax: 1.6.1
-      tar-fs: 3.1.2(bare-buffer@3.7.4)
-      undici: 7.30.1
-      xml2js: 0.6.2
-    optionalDependencies:
-      '@oclif/core': 5.1.15
-    transitivePeerDependencies:
-      - bare-abort-controller
-      - bare-buffer
-      - react-native-b4a
-      - typescript
-
-  '@salesforce/b2c-tooling-sdk@2.19.0(@oclif/core@5.1.17)(@typescript/typescript6@6.0.2)(bare-buffer@3.7.4)':
+  '@salesforce/b2c-tooling-sdk@2.20.0(@oclif/core@5.1.17)(@typescript/typescript6@6.0.2)(bare-buffer@3.7.4)':
     dependencies:
       '@earendil-works/pi-codemode': 1.5.2
       '@vscode/debugadapter': 1.68.0
@@ -6169,7 +5948,7 @@ snapshots:
       - react-native-b4a
       - typescript
 
-  '@salesforce/b2c-tooling-sdk@2.19.0(@oclif/core@5.1.18)(@typescript/typescript6@6.0.2)(bare-buffer@3.7.4)':
+  '@salesforce/b2c-tooling-sdk@2.20.0(@oclif/core@5.1.18)(@typescript/typescript6@6.0.2)(bare-buffer@3.7.4)':
     dependencies:
       '@earendil-works/pi-codemode': 1.5.2
       '@vscode/debugadapter': 1.68.0
@@ -7559,8 +7338,6 @@ snapshots:
 
   extend@3.0.2: {}
 
-  fast-copy@3.1.0: {}
-
   fast-copy@4.3.6: {}
 
   fast-deep-equal@3.1.3: {}
@@ -7660,12 +7437,6 @@ snapshots:
   glob-parent@6.0.2:
     dependencies:
       is-glob: 4.0.3
-
-  glob@14.0.6:
-    dependencies:
-      minimatch: 11.0.12
-      minipass: 7.1.3
-      path-scurry: 3.0.3
 
   glob@14.0.7:
     dependencies:
@@ -7817,10 +7588,6 @@ snapshots:
       argparse: 1.0.10
       esprima: 4.0.1
 
-  js-yaml@4.3.2:
-    dependencies:
-      argparse: 2.0.1
-
   js-yaml@4.3.3:
     dependencies:
       argparse: 2.0.1
@@ -7852,13 +7619,6 @@ snapshots:
   jsonschema@1.5.0: {}
 
   jsx-ast-utils-x@0.1.0: {}
-
-  jszip@3.10.1:
-    dependencies:
-      lie: 3.3.0
-      pako: 1.0.11
-      readable-stream: 2.3.8
-      setimmediate: 1.0.5
 
   jszip@3.10.2:
     dependencies:
@@ -7986,17 +7746,6 @@ snapshots:
       uc.micro: 2.1.0
 
   markdown-title@1.0.2: {}
-
-  marked-terminal@7.3.0(marked@15.0.12):
-    dependencies:
-      ansi-escapes: 7.3.0
-      ansi-regex: 6.6.0
-      chalk: 5.6.2
-      cli-highlight: 2.1.11
-      cli-table3: 0.6.5
-      marked: 15.0.12
-      node-emoji: 2.2.0
-      supports-hyperlinks: 3.2.0
 
   marked-terminal@7.3.1(marked@15.0.12):
     dependencies:
@@ -8278,11 +8027,6 @@ snapshots:
       '@isaacs/nonrecursive-glob-match': 1.1.0
       brace-expansion: 5.1.4
 
-  minimatch@11.0.9:
-    dependencies:
-      '@isaacs/nonrecursive-glob-match': 1.1.0
-      brace-expansion: 5.1.4
-
   minimatch@5.1.9:
     dependencies:
       brace-expansion: 2.1.8
@@ -8358,15 +8102,6 @@ snapshots:
       regex: 6.1.0
       regex-recursion: 6.0.2
 
-  open@11.0.0:
-    dependencies:
-      default-browser: 5.5.1
-      define-lazy-prop: 3.0.0
-      is-in-ssh: 1.0.0
-      is-inside-container: 1.0.0
-      powershell-utils: 0.1.0
-      wsl-utils: 0.3.1
-
   open@11.0.4:
     dependencies:
       default-browser: 5.5.1
@@ -8375,10 +8110,6 @@ snapshots:
       is-inside-container: 1.0.0
       powershell-utils: 0.2.1
       wsl-utils: 1.0.1
-
-  openapi-fetch@0.15.0:
-    dependencies:
-      openapi-typescript-helpers: 0.0.15
 
   openapi-fetch@0.15.2:
     dependencies:
@@ -8561,29 +8292,9 @@ snapshots:
 
   picomatch@4.0.7: {}
 
-  pino-abstract-transport@2.0.0:
-    dependencies:
-      split2: 4.2.0
-
   pino-abstract-transport@3.0.0:
     dependencies:
       split2: 4.2.0
-
-  pino-pretty@13.1.2:
-    dependencies:
-      colorette: 2.0.20
-      dateformat: 4.6.3
-      fast-copy: 3.1.0
-      fast-safe-stringify: 2.1.1
-      help-me: 5.0.0
-      joycon: 3.1.1
-      minimist: 1.2.8
-      on-exit-leak-free: 2.1.2
-      pino-abstract-transport: 2.0.0
-      pump: 3.0.4
-      secure-json-parse: 4.1.1
-      sonic-boom: 4.2.1
-      strip-json-comments: 5.1.0
 
   pino-pretty@13.1.3:
     dependencies:
@@ -8602,20 +8313,6 @@ snapshots:
       strip-json-comments: 5.1.0
 
   pino-std-serializers@7.1.0: {}
-
-  pino@10.1.0:
-    dependencies:
-      '@pinojs/redact': 0.4.0
-      atomic-sleep: 1.0.0
-      on-exit-leak-free: 2.1.2
-      pino-abstract-transport: 2.0.0
-      pino-std-serializers: 7.1.0
-      process-warning: 5.1.1
-      quick-format-unescaped: 4.0.4
-      real-require: 0.2.0
-      safe-stable-stringify: 2.5.0
-      sonic-boom: 4.2.1
-      thread-stream: 3.2.0
 
   pino@10.1.1:
     dependencies:
@@ -8919,18 +8616,6 @@ snapshots:
 
   tabbable@6.5.3: {}
 
-  tar-fs@3.1.2(bare-buffer@3.7.4):
-    dependencies:
-      pump: 3.0.4
-      tar-stream: 3.3.0(bare-buffer@3.7.4)
-    optionalDependencies:
-      bare-fs: 4.8.8(bare-buffer@3.7.4)
-      bare-path: 3.1.3
-    transitivePeerDependencies:
-      - bare-abort-controller
-      - bare-buffer
-      - react-native-b4a
-
   tar-fs@3.1.4(bare-buffer@3.7.4):
     dependencies:
       pump: 3.0.4
@@ -8974,10 +8659,6 @@ snapshots:
   thenify@3.3.1:
     dependencies:
       any-promise: 1.3.0
-
-  thread-stream@3.2.0:
-    dependencies:
-      real-require: 0.2.0
 
   thread-stream@4.2.1:
     dependencies:
@@ -9071,8 +8752,6 @@ snapshots:
       unconfig-core: 7.5.0
 
   undici-types@8.9.0: {}
-
-  undici@7.30.1: {}
 
   undici@7.30.5: {}
 
@@ -9457,11 +9136,6 @@ snapshots:
   wrappy@1.0.2: {}
 
   ws@8.23.1: {}
-
-  wsl-utils@0.3.1:
-    dependencies:
-      is-wsl: 3.1.1
-      powershell-utils: 0.1.0
 
   wsl-utils@0.4.0:
     dependencies:
