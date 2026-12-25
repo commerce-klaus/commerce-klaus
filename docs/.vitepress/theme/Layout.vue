@@ -4,6 +4,7 @@ import DefaultTheme from "vitepress/theme"
 import { defineComponent, h } from "vue"
 
 import GiscusComments from "./GiscusComments.vue"
+import VersionSwitcher from "./VersionSwitcher.vue"
 
 export default defineComponent({
   name: "Layout",
@@ -13,6 +14,7 @@ export default defineComponent({
     return () =>
       h(DefaultTheme.Layout, null, {
         ...slots,
+        "layout-top": () => [slots["layout-top"]?.(), h(VersionSwitcher, { notice: true })],
         "doc-after": () => [
           slots["doc-after"]?.(),
           frontmatter.value.blogPost === true

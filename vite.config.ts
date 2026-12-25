@@ -100,7 +100,7 @@ export default defineConfig({
     cache: true,
     tasks: {
       "docs:build": {
-        command: "vitepress build docs",
+        command: "node --experimental-strip-types docs/.vitepress/build-versioned-docs.ts",
         dependsOn: ["docs:generate"],
       },
       "docs:generate": {
