@@ -1,14 +1,34 @@
+import path from "node:path"
+import { env } from "node:process"
 import { fileURLToPath } from "node:url"
 import { defineConfig } from "vitepress"
 import { defineBlogConfig } from "vitepress-plugin-blog/config"
 import llmstxt from "vitepress-plugin-llms"
 
+import { createArchivedDocsDevPlugin } from "./archived-docs-dev-plugin"
+import { archivedDocPages, currentDocPages } from "./doc-version-routes"
+import { archivedDocsVersions, currentDocsVersion } from "./doc-versions"
+import { currentDocsVersionId, type VersionedTheme } from "./theme/doc-versioning"
+
 const repository = "https://github.com/commerce-klaus/commerce-klaus"
 const siteUrl = "https://commerce-klaus.github.io"
-const base = "/commerce-klaus/"
-const socialImage = `${siteUrl}${base}brand/commerce-klaus-social.png`
+const siteBase = "/commerce-klaus/"
+const selectedArchive = archivedDocsVersions.find(
+  (version) => version.id === env.COMMERCE_KLAUS_DOCS_VERSION_ID,
+)
+if (env.COMMERCE_KLAUS_DOCS_VERSION_ID && !selectedArchive) {
+  throw new Error(`Unknown documentation version: ${env.COMMERCE_KLAUS_DOCS_VERSION_ID}`)
+}
+const base = env.COMMERCE_KLAUS_DOCS_BASE ?? siteBase
+const projectDir = env.COMMERCE_KLAUS_DOCS_PROJECT_DIR
+  ? path.resolve(env.COMMERCE_KLAUS_DOCS_PROJECT_DIR)
+  : fileURLToPath(new URL("../..", import.meta.url))
+const docsSourceDir = env.COMMERCE_KLAUS_DOCS_SOURCE_DIR
+  ? path.resolve(env.COMMERCE_KLAUS_DOCS_SOURCE_DIR)
+  : fileURLToPath(new URL("..", import.meta.url))
+const socialImage = `${siteUrl}${siteBase}brand/commerce-klaus-social.png`
 const blog = defineBlogConfig({
-  docsDir: fileURLToPath(new URL("..", import.meta.url)),
+  docsDir: docsSourceDir,
   postsDir: "blog",
   sidebar: {
     recentPostsCount: 5,
@@ -22,15 +42,38 @@ const noWrap = (text: string) =>
     .replaceAll("Salesforce Commerce Cloud", "Salesforce\u00a0Commerce\u00a0Cloud")
     .replaceAll("Commerce Klaus", "Commerce\u00a0Klaus")
 
-export default defineConfig({
+export default defineConfig<VersionedTheme>({
   lang: "en-US",
   title: noWrap("Commerce Klaus"),
   titleTemplate: noWrap(":title | Commerce Klaus"),
   description: noWrap("Pragmatic developer tooling for Salesforce Commerce Cloud."),
   base,
   cleanUrls: true,
+  srcExclude: selectedArchive ? ["blog/**"] : undefined,
+  // Keep the published historical snapshot intact; its pre-existing links fail VitePress 2 checks.
+  ignoreDeadLinks: selectedArchive ? true : undefined,
+  transformPageData(pageData) {
+    if (
+      selectedArchive &&
+      (pageData.relativePath.startsWith("../") || path.isAbsolute(pageData.relativePath))
+    ) {
+      throw new Error(`Invalid archived documentation path: ${pageData.relativePath}`)
+    }
+  },
   vite: {
-    plugins: [blog.plugin, ...llmsPlugins],
+    plugins: [
+      blog.plugin,
+      ...(env.COMMERCE_KLAUS_DOCS_ARCHIVE_DIR
+        ? [
+            createArchivedDocsDevPlugin(
+              path.resolve(env.COMMERCE_KLAUS_DOCS_ARCHIVE_DIR),
+              siteBase,
+              archivedDocsVersions.map((version) => version.id),
+            ),
+          ]
+        : []),
+      ...(selectedArchive ? [] : llmsPlugins),
+    ],
   },
   lastUpdated: true,
   sitemap: {
@@ -88,11 +131,34 @@ export default defineConfig({
   themeConfig: {
     logo: "https://avatars.githubusercontent.com/u/294446121?s=96&v=4",
     siteTitle: noWrap("Commerce Klaus"),
+    docVersioning: {
+      currentId: selectedArchive?.id ?? currentDocsVersionId,
+      versions: [
+        {
+          id: currentDocsVersionId,
+          ...currentDocsVersion,
+          base: siteBase,
+          pages: currentDocPages(path.join(projectDir, "docs")),
+        },
+        ...archivedDocsVersions.map((version) => ({
+          id: version.id,
+          label: version.label,
+          shortLabel: version.shortLabel,
+          base: `${siteBase}versions/${version.id}/`,
+          pages: archivedDocPages(projectDir, version.ref),
+        })),
+      ],
+    },
     nav: [
       { text: "Guide", link: "/guide/getting-started" },
       { text: "Packages", link: "/packages/" },
       { text: "About", link: "/about/philosophy" },
-      { text: "Blog", link: "/blog/" },
+      {
+        text: "Blog",
+        link: selectedArchive ? "/../../blog/" : "/blog/",
+        target: selectedArchive ? "_self" : undefined,
+      },
+      { component: "VersionSwitcher" },
     ],
     sidebar: {
       "/guide/": [
@@ -374,19 +440,21 @@ export default defineConfig({
     },
     socialLinks: [{ icon: "github", link: repository }],
     search: { provider: "local" },
-    editLink: {
-      pattern: ({ filePath }) => {
-        const editBase = "https://github.com/commerce-klaus/commerce-klaus/edit/main"
-        const rulePrefix = "packages/eslint-config-sfcc/rules/"
-        if (filePath.startsWith(rulePrefix)) {
-          const rulePath = filePath.slice(rulePrefix.length)
-          return `${editBase}/docs/packages/eslint-config-sfcc/rules/${rulePath}`
-        }
+    editLink: selectedArchive
+      ? undefined
+      : {
+          pattern: ({ filePath }) => {
+            const editBase = "https://github.com/commerce-klaus/commerce-klaus/edit/main"
+            const rulePrefix = "packages/eslint-config-sfcc/rules/"
+            if (filePath.startsWith(rulePrefix)) {
+              const rulePath = filePath.slice(rulePrefix.length)
+              return `${editBase}/docs/packages/eslint-config-sfcc/rules/${rulePath}`
+            }
 
-        return `${editBase}/docs/${filePath}`
-      },
-      text: "Edit this page on GitHub",
-    },
+            return `${editBase}/docs/${filePath}`
+          },
+          text: "Edit this page on GitHub",
+        },
     lastUpdated: { text: "Last updated" },
     docFooter: { prev: "Previous", next: "Next" },
     footer: {

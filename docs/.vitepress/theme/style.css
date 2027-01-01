@@ -32,6 +32,128 @@
   --vp-home-hero-name-color: #5ed09a;
 }
 
+.Layout:has(.doc-version-notice) {
+  --vp-layout-top-height: 48px;
+}
+
+.doc-version-notice {
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+  width: 100%;
+  height: var(--vp-layout-top-height);
+  padding: 4px 16px;
+  background: var(--vp-c-brand-1);
+  color: var(--vp-c-bg);
+  font-size: 13px;
+  text-align: center;
+}
+
+.doc-version-notice a {
+  font-weight: 700;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+.doc-version-switcher {
+  position: relative;
+}
+
+.doc-version-switcher summary {
+  display: flex;
+  height: var(--vp-nav-height);
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  list-style: none;
+}
+
+.doc-version-switcher summary::-webkit-details-marker {
+  display: none;
+}
+
+.doc-version-switcher summary:hover,
+.doc-version-switcher[open] summary {
+  color: var(--vp-c-brand-1);
+}
+
+.version-icon,
+.chevron {
+  width: 14px;
+  height: 14px;
+}
+
+.version-options {
+  position: absolute;
+  z-index: 10;
+  right: 0;
+  min-width: max-content;
+  padding: 8px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  background: var(--vp-c-bg-elv);
+  box-shadow: var(--vp-shadow-3);
+}
+
+.version-options a,
+.doc-version-overflow a {
+  display: block;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 14px;
+}
+
+.version-options a:hover,
+.doc-version-overflow a:hover {
+  background: var(--vp-c-default-soft);
+  color: var(--vp-c-brand-1);
+}
+
+.doc-version-overflow span {
+  display: block;
+  padding: 4px 12px;
+  color: var(--vp-c-text-2);
+  font-size: 12px;
+}
+
+.doc-version-switcher.screen {
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+
+.doc-version-switcher.screen summary {
+  height: auto;
+  padding: 12px 4px;
+}
+
+.doc-version-switcher.screen .version-options {
+  position: static;
+  min-width: 0;
+  padding: 0 0 8px 16px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+@media (max-width: 640px) {
+  .Layout:has(.doc-version-notice) {
+    --vp-layout-top-height: 64px;
+  }
+
+  .doc-version-notice {
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 0 12px;
+    line-height: 1.4;
+  }
+}
+
 .VPHomeHero .name,
 .VPHomeHero .text {
   letter-spacing: 0;
